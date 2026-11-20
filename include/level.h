@@ -20,4 +20,10 @@ bool validateStartingRoom(int startFloor, int startRoom,
 
 const char* getEntityName(char entitySymbol);
 
+// Lookup helpers shared by the viewer and the logger
+bool isEntitySymbol(char symbol);
+const char* getRoomName(int floor, int room);
+const char* getObjectiveName(int objectiveIndex);
+int getObjectivePoints(int objectiveIndex);
+
 #endif // LEVEL_H
