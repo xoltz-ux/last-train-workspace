@@ -15,4 +15,13 @@ void renderRoomDetails(int floor, int room,
 void renderAsciiBuilding(int playerFloor, int playerRoom);
 void renderObjectivesChecklist(const bool objectives[NUM_OBJECTIVES]);
 
+// Live views built from the current game arrays
+void renderLiveBuilding(int playerFloor, int playerRoom,
+                        const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
+                        const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                        const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]);
+
+void renderExits(int floor, int room,
+                 const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1]);
+
 #endif // VIEWER_IFACE_H
