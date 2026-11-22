@@ -1,0 +1,94 @@
+THE LAST TRAIN - FINAL SESSION REPORT
+=====================================
+Result: VICTORY
+Final Score: 520 / 520
+Remaining Energy: 28 / 100
+Remaining Time: 25 / 100
+
+OBJECTIVE CHECKLIST
+-------------------
+[X] Master Key collected (+10)
+[X] Clue digit 4 found (+10)
+[X] Clue digit 2 found (+10)
+[X] Clue digit 7 found (+10)
+[X] Cabinet unlocked (+30)
+[X] Train Key acquired (+10)
+[X] Fuse collected
+[X] Fuse installed at Control Panel (+20)
+[X] Lift Pass collected (+20)
+[X] Lift 2 in normal operation
+[X] Passenger rescued (+100)
+[X] Cat Carrier collected
+[X] Cat secured (+100)
+[X] Train prepared (+100)
+[X] Full mission victory (+100)
+Objectives completed: 15 / 15
+
+SESSION AUDIT (commands entered this session: 65)
+-----------------------------------------------
+No. | Command | Result | Room | Energy Time Score
+1 | move F1-R2 | OK | F1-R2 | E=97 T=98 S=0
+2 | collect < | OK | F1-R2 | E=96 T=97 S=10
+3 | move F1-R1 | OK | F1-R1 | E=93 T=95 S=10
+4 | move F2-R1 | OK | F2-R1 | E=91 T=94 S=10
+5 | move F3-R1 | OK | F3-R1 | E=89 T=93 S=10
+6 | move F3-R2 | OK | F3-R2 | E=87 T=92 S=10
+7 | inspect | OK | F3-R2 | E=86 T=91 S=20
+8 | collect * | OK | F3-R2 | E=85 T=90 S=20
+9 | move F3-R3 | OK | F3-R3 | E=82 T=88 S=20
+10 | move F3-R4 | OK | F3-R4 | E=80 T=87 S=20
+11 | use * | OK | F3-R4 | E=79 T=86 S=40
+12 | collect ( | OK | F3-R4 | E=78 T=85 S=60
+13 | move F3-R3 | OK | F3-R3 | E=76 T=84 S=60
+14 | move F3-R2 | OK | F3-R2 | E=73 T=82 S=60
+15 | move F3-R1 | OK | F3-R1 | E=71 T=81 S=60
+16 | move F2-R1 | OK | F2-R1 | E=69 T=80 S=60
+17 | move F1-R1 | OK | F1-R1 | E=67 T=79 S=60
+18 | move F1-R2 | OK | F1-R2 | E=64 T=77 S=60
+19 | move F2-R3 | OK | F2-R3 | E=60 T=74 S=60
+20 | collect \ | OK | F2-R3 | E=75 T=74 S=60
+21 | move F2-R4 | OK | F2-R4 | E=73 T=73 S=60
+22 | move F5-R4 | OK | F5-R4 | E=69 T=70 S=60
+23 | collect & | OK | F5-R4 | E=69 T=85 S=60
+24 | move F5-R3 | OK | F5-R3 | E=66 T=83 S=60
+25 | collect @ | OK | F5-R3 | E=65 T=82 S=60
+26 | move F5-R4 | OK | F5-R4 | E=62 T=80 S=60
+27 | move F4-R4 | OK | F4-R4 | E=58 T=77 S=60
+28 | move F4-R3 | OK | F4-R3 | E=56 T=76 S=60
+29 | inspect | OK | F4-R3 | E=55 T=75 S=70
+30 | move F4-R4 | OK | F4-R4 | E=53 T=74 S=70
+31 | move F2-R4 | OK | F2-R4 | E=49 T=71 S=70
+32 | move F2-R3 | OK | F2-R3 | E=47 T=70 S=70
+33 | move F1-R3 | OK | F1-R3 | E=43 T=67 S=70
+34 | move F1-R4 | OK | F1-R4 | E=41 T=66 S=70
+35 | collect ) | OK | F1-R4 | E=66 T=66 S=70
+36 | collect ) | OK | F1-R4 | E=91 T=66 S=70
+37 | move F1-R3 | OK | F1-R3 | E=89 T=65 S=70
+38 | move F2-R2 | OK | F2-R2 | E=85 T=62 S=70
+39 | move F2-R1 | OK | F2-R1 | E=83 T=61 S=70
+40 | move F3-R1 | OK | F3-R1 | E=81 T=60 S=70
+41 | move F3-R2 | OK | F3-R2 | E=79 T=59 S=70
+42 | move F3-R3 | OK | F3-R3 | E=76 T=57 S=70
+43 | use @ | OK | F3-R3 | E=75 T=56 S=170
+44 | move F3-R2 | OK | F3-R2 | E=72 T=54 S=170
+45 | move F3-R1 | OK | F3-R1 | E=70 T=53 S=170
+46 | move F2-R1 | OK | F2-R1 | E=68 T=52 S=170
+47 | move F1-R1 | OK | F1-R1 | E=66 T=51 S=170
+48 | move F1-R2 | OK | F1-R2 | E=63 T=49 S=170
+49 | move F2-R3 | OK | F2-R3 | E=59 T=46 S=170
+50 | move F2-R4 | OK | F2-R4 | E=57 T=45 S=170
+51 | move F5-R4 | OK | F5-R4 | E=53 T=42 S=170
+52 | move F5-R3 | OK | F5-R3 | E=50 T=40 S=170
+53 | move F5-R2 | OK | F5-R2 | E=48 T=39 S=170
+54 | move F5-R1 | OK | F5-R1 | E=46 T=38 S=170
+55 | inspect | OK | F5-R1 | E=45 T=37 S=180
+56 | unlock 427 | OK | F5-R1 | E=44 T=36 S=210
+57 | collect ^ | OK | F5-R1 | E=43 T=35 S=220
+58 | move F4-R1 | OK | F4-R1 | E=41 T=34 S=220
+59 | move F4-R2 | OK | F4-R2 | E=38 T=32 S=220
+60 | collect % | OK | F4-R2 | E=37 T=31 S=220
+61 | move F4-R1 | OK | F4-R1 | E=34 T=29 S=220
+62 | use % | OK | F4-R1 | E=33 T=28 S=320
+63 | move F5-R1 | OK | F5-R1 | E=31 T=27 S=320
+64 | move F5-R2 | OK | F5-R2 | E=29 T=26 S=320
+65 | use ^ | OK | F5-R2 | E=28 T=25 S=520

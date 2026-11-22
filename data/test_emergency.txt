@@ -1,0 +1,18 @@
+new
+F4-R1
+move F4-R2
+collect $
+collect %
+move F4-R1
+use %
+move F5-R1
+move F5-R2
+move F5-R3
+move F5-R4
+move F4-R4
+move F2-R4
+move F5-R4
+move F2-R4
+move F4-R4
+status
+quit

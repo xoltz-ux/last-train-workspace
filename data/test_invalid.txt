@@ -1,0 +1,34 @@
+banana
+new
+F9-R9
+F3-R3
+F4-R4
+F1-R1
+move
+move F9-R1
+move F1-R1
+move F5-R4
+move F1-R3
+collect <
+collect zzz
+use fuse
+unlock 427
+unlock
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+   
+move F2-R1
+move F3-R1
+move F3-R2
+move F1-R2
+collect ~
+collect <
+collect <
+use <
+inspect
+objectives
+map
+blueprint
+status
+help
+quit
