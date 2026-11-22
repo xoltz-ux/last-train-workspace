@@ -44,4 +44,33 @@ bool handleUnlockCabinetCommand(const char* code, int currentFloor, int currentR
 
 bool checkEndConditions(int energy, int time, const bool objectives[NUM_OBJECTIVES]);
 
+// --- Shared by the console loop and the optional graphical front end ---
+
+// Result of one typed command
+const int cmdResult_rejected = 0;  // invalid: costs nothing
+const int cmdResult_ok       = 1;  // action carried out
+const int cmdResult_info     = 2;  // free command (map, help, save ...)
+const int cmdResult_quit     = 3;  // player paused / left the game
+
+int processCommand(const char* commandLine,
+                   int& playerFloor, int& playerRoom,
+                   int& energy, int& time, int& score,
+                   char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
+                   bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
+                   const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
+                   char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                   int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]);
+
+void recordAudit(char**& auditLog, int& auditCount, int& auditCapacity,
+                 const char* commandText, int result,
+                 int floor, int room, int energy, int time, int score);
+
+void finishSession(bool gameOver,
+                   int playerFloor, int playerRoom, int energy, int time, int score,
+                   const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
+                   const bool objectives[NUM_OBJECTIVES], int emergencyTripsLeft,
+                   const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                   const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR],
+                   const char* const* auditLog, int auditCount);
+
 #endif // SIMULATOR_H
