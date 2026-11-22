@@ -1,0 +1,6 @@
+last_train
+last_train.exe
+*.o
+.DS_Store
+run*.txt
+summary*.txt
