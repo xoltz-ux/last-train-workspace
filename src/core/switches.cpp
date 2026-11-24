@@ -6,17 +6,17 @@
 
 // Lift 1 runs unconditionally, but only between Floors 1 and 2.
 bool canUseLift1(int fromFloor, int toFloor) {
-    bool fromServed = (fromFloor == 1 || fromFloor == 2);
-    bool toServed = (toFloor == 1 || toFloor == 2);
-    return fromServed && toServed && fromFloor != toFloor;
+    bool fromFloorServed = (fromFloor == 1 || fromFloor == 2);
+    bool toFloorServed = (toFloor == 1 || toFloor == 2);
+    return fromFloorServed && toFloorServed && fromFloor != toFloor;
 }
 
 // Lift 2 serves Floors 2, 4 and 5. It needs either normal operation
 // (fuse installed + Lift Pass) or an emergency trip that is still unused.
 bool canUseLift2(int fromFloor, int toFloor, bool lift2Operational, int emergencyTripsLeft) {
-    bool fromServed = (fromFloor == 2 || fromFloor == 4 || fromFloor == 5);
-    bool toServed = (toFloor == 2 || toFloor == 4 || toFloor == 5);
-    if (!fromServed || !toServed || fromFloor == toFloor) return false;
+    bool fromFloorServed = (fromFloor == 2 || fromFloor == 4 || fromFloor == 5);
+    bool toFloorServed = (toFloor == 2 || toFloor == 4 || toFloor == 5);
+    if (!fromFloorServed || !toFloorServed || fromFloor == toFloor) return false;
     return lift2Operational || emergencyTripsLeft > 0;
 }
 

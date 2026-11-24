@@ -19,8 +19,8 @@ static const int liftTwo_stops[liftTwo_stopCount][2] = {
 };
 
 static bool isLift2Stop(int floor, int room) {
-    for (int i = 0; i < liftTwo_stopCount; i++) {
-        if (liftTwo_stops[i][0] == floor && liftTwo_stops[i][1] == room) return true;
+    for (int stopIdx = 0; stopIdx < liftTwo_stopCount; stopIdx++) {
+        if (liftTwo_stops[stopIdx][0] == floor && liftTwo_stops[stopIdx][1] == room) return true;
     }
     return false;
 }
@@ -42,23 +42,23 @@ bool isDirectlyConnected(int fromF, int fromR, int toF, int toR,
 
     // Same floor: only neighbouring rooms joined by a door, window or locked door.
     if (fromF == toF) {
-        int difference = fromR - toR;
-        if (difference != 1 && difference != -1) return false;
-        int leftRoom = (fromR < toR) ? fromR : toR;
-        char conn = horizontalConn[fromF - 1][leftRoom - 1];
-        if (conn == CONN_DOOR || conn == CONN_WINDOW || conn == CONN_LOCKED_DOOR) {
-            outConnType = conn;
+        int roomGap = fromR - toR;
+        if (roomGap != 1 && roomGap != -1) return false;
+        int leftmostRoom = (fromR < toR) ? fromR : toR;
+        char connector = horizontalConn[fromF - 1][leftmostRoom - 1];
+        if (connector == CONN_DOOR || connector == CONN_WINDOW || connector == CONN_LOCKED_DOOR) {
+            outConnType = connector;
             return true;
         }
         return false;
     }
 
     // Different floors: staircases first.
-    for (int i = 0; i < stair_count; i++) {
-        bool goingUp = stair_table[i][0] == fromF && stair_table[i][1] == fromR &&
-                       stair_table[i][2] == toF && stair_table[i][3] == toR;
-        bool goingDown = stair_table[i][2] == fromF && stair_table[i][3] == fromR &&
-                         stair_table[i][0] == toF && stair_table[i][1] == toR;
+    for (int stairIdx = 0; stairIdx < stair_count; stairIdx++) {
+        bool goingUp = stair_table[stairIdx][0] == fromF && stair_table[stairIdx][1] == fromR &&
+                       stair_table[stairIdx][2] == toF && stair_table[stairIdx][3] == toR;
+        bool goingDown = stair_table[stairIdx][2] == fromF && stair_table[stairIdx][3] == fromR &&
+                         stair_table[stairIdx][0] == toF && stair_table[stairIdx][1] == toR;
         if (goingUp || goingDown) {
             outConnType = conn_stairs;
             return true;
@@ -111,8 +111,8 @@ void applyScoreDelta(int& score, int deltaScore) {
 }
 
 bool hasItem(const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount, char itemSymbol) {
-    for (int i = 0; i < inventoryCount && i < MAX_INVENTORY_CAPACITY; i++) {
-        if (inventory[i] == itemSymbol) return true;
+    for (int slotIdx = 0; slotIdx < inventoryCount && slotIdx < MAX_INVENTORY_CAPACITY; slotIdx++) {
+        if (inventory[slotIdx] == itemSymbol) return true;
     }
     return false;
 }
@@ -126,10 +126,10 @@ bool addItem(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount, char i
 
 // Removes one copy of the item and closes the gap it leaves.
 bool removeItem(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount, char itemSymbol) {
-    for (int i = 0; i < inventoryCount && i < MAX_INVENTORY_CAPACITY; i++) {
-        if (inventory[i] != itemSymbol) continue;
-        for (int j = i; j < inventoryCount - 1; j++) {
-            inventory[j] = inventory[j + 1];
+    for (int slotIdx = 0; slotIdx < inventoryCount && slotIdx < MAX_INVENTORY_CAPACITY; slotIdx++) {
+        if (inventory[slotIdx] != itemSymbol) continue;
+        for (int shiftIdx = slotIdx; shiftIdx < inventoryCount - 1; shiftIdx++) {
+            inventory[shiftIdx] = inventory[shiftIdx + 1];
         }
         inventoryCount--;
         inventory[inventoryCount] = ENT_NONE;
