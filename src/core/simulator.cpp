@@ -16,8 +16,8 @@
 static int findEntityIndex(const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                            int floor, int room, int entityCount, char symbol) {
     if (!isValidRoom(floor, room)) return -1;
-    for (int e = 0; e < entityCount && e < MAX_ENTITIES_PER_ROOM; e++) {
-        if (roomEntities[floor - 1][room - 1][e] == symbol) return e;
+    for (int itemIdx = 0; itemIdx < entityCount && itemIdx < MAX_ENTITIES_PER_ROOM; itemIdx++) {
+        if (roomEntities[floor - 1][room - 1][itemIdx] == symbol) return itemIdx;
     }
     return -1;
 }
@@ -25,10 +25,10 @@ static int findEntityIndex(const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][
 // Removes one copy of a symbol from a room and closes the gap.
 static bool removeEntityFromRoom(char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                                  int floor, int room, int& entityCount, char symbol) {
-    int index = findEntityIndex(roomEntities, floor, room, entityCount, symbol);
-    if (index < 0) return false;
-    for (int e = index; e < entityCount - 1; e++) {
-        roomEntities[floor - 1][room - 1][e] = roomEntities[floor - 1][room - 1][e + 1];
+    int foundIdx = findEntityIndex(roomEntities, floor, room, entityCount, symbol);
+    if (foundIdx < 0) return false;
+    for (int itemIdx = foundIdx; itemIdx < entityCount - 1; itemIdx++) {
+        roomEntities[floor - 1][room - 1][itemIdx] = roomEntities[floor - 1][room - 1][itemIdx + 1];
     }
     entityCount--;
     roomEntities[floor - 1][room - 1][entityCount] = ENT_NONE;
@@ -59,26 +59,26 @@ static char symbolFromArgument(const char* argument) {
     };
     if (argument == nullptr) return ENT_NONE;
     if (stringLength(argument) == 1) return argument[0];
-    for (int i = 0; i < itemAlias_count; i++) {
-        if (stringEquals(argument, itemAlias_names[i])) return itemAlias_symbols[i];
+    for (int aliasIdx = 0; aliasIdx < itemAlias_count; aliasIdx++) {
+        if (stringEquals(argument, itemAlias_names[aliasIdx])) return itemAlias_symbols[aliasIdx];
     }
     return ENT_NONE;
 }
 
 // Splits "move F2-R1" into the verb "move" (lower case) and the rest.
 static void splitCommand(const char* line, char* verb, int verbSize, char* argument, int argumentSize) {
-    int pos = 0;
-    int v = 0;
-    while (line[pos] != '\0' && line[pos] != ' ' && line[pos] != '\t') {
-        if (v < verbSize - 1) {
-            verb[v] = line[pos];
-            v++;
+    int charIndex = 0;
+    int verbLength = 0;
+    while (line[charIndex] != '\0' && line[charIndex] != ' ' && line[charIndex] != '\t') {
+        if (verbLength < verbSize - 1) {
+            verb[verbLength] = line[charIndex];
+            verbLength++;
         }
-        pos++;
+        charIndex++;
     }
-    verb[v] = '\0';
+    verb[verbLength] = '\0';
     toLowerCase(verb);
-    copyString(argument, line + pos, argumentSize);
+    copyString(argument, line + charIndex, argumentSize);
     trimWhitespace(argument);
 }
 
@@ -141,12 +141,12 @@ bool handleMoveCommand(int targetFloor, int targetRoom,
         return false;
     }
 
-    bool allowed = canTraverse(targetFloor, targetRoom, connType, inventory, inventoryCount,
+    bool passageOpen = canTraverse(targetFloor, targetRoom, connType, inventory, inventoryCount,
                                emergencyTripsLeft, lift2Operational);
     if (connType == conn_liftTwo) {
-        allowed = allowed && canUseLift2(currentFloor, targetFloor, lift2Operational, emergencyTripsLeft);
+        passageOpen = passageOpen && canUseLift2(currentFloor, targetFloor, lift2Operational, emergencyTripsLeft);
     }
-    if (!allowed) {
+    if (!passageOpen) {
         if (connType == CONN_LOCKED_DOOR) {
             std::cout << "The door is locked. You need the Master Key.\n";
         } else if (connType == conn_liftTwo) {
@@ -160,19 +160,19 @@ bool handleMoveCommand(int targetFloor, int targetRoom,
 
     int deltaEnergy = COST_MOVE_ORDINARY_ENERGY;
     int deltaTime = COST_MOVE_ORDINARY_TIME;
-    const char* how = "walk through the door";
+    const char* moveDescription = "walk through the door";
     if (connType == CONN_WINDOW) {
         deltaEnergy = COST_MOVE_WINDOW_ENERGY;
         deltaTime = COST_MOVE_WINDOW_TIME;
-        how = "climb through the window";
+        moveDescription = "climb through the window";
     } else if (connType == conn_liftOne || connType == conn_liftTwo) {
         deltaEnergy = COST_MOVE_LIFT_ENERGY;
         deltaTime = COST_MOVE_LIFT_TIME;
-        how = (connType == conn_liftOne) ? "ride Lift 1" : "ride Lift 2";
+        moveDescription = (connType == conn_liftOne) ? "ride Lift 1" : "ride Lift 2";
     } else if (connType == conn_stairs) {
-        how = "take the stairs";
+        moveDescription = "take the stairs";
     } else if (connType == CONN_LOCKED_DOOR) {
-        how = "unlock the door with the Master Key and walk through";
+        moveDescription = "unlock the door with the Master Key and walk through";
     }
 
     if (connType == conn_liftTwo && !lift2Operational) {
@@ -184,7 +184,7 @@ bool handleMoveCommand(int targetFloor, int targetRoom,
     applyResourceDelta(energy, time, deltaEnergy, deltaTime);
     currentFloor = targetFloor;
     currentRoom = targetRoom;
-    std::cout << "You " << how << " to F" << currentFloor << "-R" << currentRoom
+    std::cout << "You " << moveDescription << " to F" << currentFloor << "-R" << currentRoom
               << " (" << getRoomName(currentFloor, currentRoom) << ").\n";
     return true;
 }
@@ -204,22 +204,22 @@ bool handleInspectCommand(int currentFloor, int currentRoom,
         std::cout << "  Nothing of interest here.\n";
     }
 
-    for (int e = 0; e < entityCount; e++) {
-        char symbol = roomEntities[currentFloor - 1][currentRoom - 1][e];
-        std::cout << "  [" << symbol << "] " << getEntityName(symbol);
+    for (int itemIdx = 0; itemIdx < entityCount; itemIdx++) {
+        char itemSymbol = roomEntities[currentFloor - 1][currentRoom - 1][itemIdx];
+        std::cout << "  [" << itemSymbol << "] " << getEntityName(itemSymbol);
 
-        int clueObjective = -1;
-        if (symbol == ENT_CLUE_4) clueObjective = OBJ_CLUE_4;
-        else if (symbol == ENT_CLUE_2) clueObjective = OBJ_CLUE_2;
-        else if (symbol == ENT_CLUE_7) clueObjective = OBJ_CLUE_7;
+        int clueObjectiveIdx = -1;
+        if (itemSymbol == ENT_CLUE_4) clueObjectiveIdx = OBJ_CLUE_4;
+        else if (itemSymbol == ENT_CLUE_2) clueObjectiveIdx = OBJ_CLUE_2;
+        else if (itemSymbol == ENT_CLUE_7) clueObjectiveIdx = OBJ_CLUE_7;
 
-        if (clueObjective >= 0 && !objectives[clueObjective]) {
-            objectives[clueObjective] = true;
+        if (clueObjectiveIdx >= 0 && !objectives[clueObjectiveIdx]) {
+            objectives[clueObjectiveIdx] = true;
             applyScoreDelta(score, SCORE_CLUE_FOUND);
             std::cout << "  <-- clue digit noted! (+" << SCORE_CLUE_FOUND << " points)";
-        } else if (clueObjective >= 0) {
+        } else if (clueObjectiveIdx >= 0) {
             std::cout << "  (already noted)";
-        } else if (symbol == ENT_CABINET_TRAIN_KEY) {
+        } else if (itemSymbol == ENT_CABINET_TRAIN_KEY) {
             std::cout << (objectives[OBJ_CABINET_UNLOCKED]
                               ? "  (cabinet open: the Train Key is inside)"
                               : "  (locked: needs a 3-digit code)");
@@ -480,8 +480,8 @@ bool checkEndConditions(int energy, int time, const bool objectives[NUM_OBJECTIV
 static void evaluateMission(int floor, int room, int energy, int time, int& score,
                             bool objectives[NUM_OBJECTIVES]) {
     if (objectives[OBJ_MISSION_WON] || objectives[OBJ_MISSION_FAILED]) return;
-    bool atTrain = (floor == trainPlatform_floor && room == trainPlatform_room);
-    if (atTrain && objectives[OBJ_TRAIN_PREPARED] &&
+    bool onPlatform = (floor == trainPlatform_floor && room == trainPlatform_room);
+    if (onPlatform && objectives[OBJ_TRAIN_PREPARED] &&
         objectives[OBJ_PASSENGER_RESCUED] && objectives[OBJ_CAT_SECURED]) {
         objectives[OBJ_MISSION_WON] = true;
         applyScoreDelta(score, SCORE_MISSION_VICTORY);
@@ -509,20 +509,20 @@ static bool chooseStartingRoom(int& playerFloor, int& playerRoom,
         std::cout << "\nChoose your starting room (for example F1-R1): " << std::flush;
         if (!readLine(std::cin, line, MAX_LINE_LEN)) return false;
         trimWhitespace(line);
-        int floor = 0;
-        int room = 0;
-        if (!parseRoomLabel(line, floor, room)) {
-            if (parseFloorOnly(line, floor)) printFloorHint(floor);
+        int chosenFloor = 0;
+        int chosenRoom = 0;
+        if (!parseRoomLabel(line, chosenFloor, chosenRoom)) {
+            if (parseFloorOnly(line, chosenFloor)) printFloorHint(chosenFloor);
             else std::cout << "That is not a room. Rooms run from F1-R1 to F5-R4.\n";
             continue;
         }
-        if (!validateStartingRoom(floor, room, horizontalConn)) {
-            std::cout << "F" << floor << "-R" << room << " cannot be a starting room: "
+        if (!validateStartingRoom(chosenFloor, chosenRoom, horizontalConn)) {
+            std::cout << "F" << chosenFloor << "-R" << chosenRoom << " cannot be a starting room: "
                       << "the rest of the building cannot be reached from it.\n";
             continue;
         }
-        playerFloor = floor;
-        playerRoom = room;
+        playerFloor = chosenFloor;
+        playerRoom = chosenRoom;
         return true;
     }
 }
@@ -579,24 +579,24 @@ static bool runStartMenu(int& playerFloor, int& playerRoom,
 void recordAudit(char**& auditLog, int& auditCount, int& auditCapacity,
                         const char* commandText, int result,
                         int floor, int room, int energy, int time, int score) {
-    char entry[auditLine_maxLen];
-    entry[0] = '\0';
-    appendInt(entry, auditCount + 1, auditLine_maxLen);
-    appendString(entry, " | ", auditLine_maxLen);
-    appendString(entry, commandText, auditLine_maxLen - 60); // leave room for the rest
-    if (result == cmdResult_ok) appendString(entry, " | OK | F", auditLine_maxLen);
-    else if (result == cmdResult_rejected) appendString(entry, " | REJECTED | F", auditLine_maxLen);
-    else appendString(entry, " | INFO | F", auditLine_maxLen);
-    appendInt(entry, floor, auditLine_maxLen);
-    appendString(entry, "-R", auditLine_maxLen);
-    appendInt(entry, room, auditLine_maxLen);
-    appendString(entry, " | E=", auditLine_maxLen);
-    appendInt(entry, energy, auditLine_maxLen);
-    appendString(entry, " T=", auditLine_maxLen);
-    appendInt(entry, time, auditLine_maxLen);
-    appendString(entry, " S=", auditLine_maxLen);
-    appendInt(entry, score, auditLine_maxLen);
-    appendAuditEntry(auditLog, auditCount, auditCapacity, entry);
+    char auditLine[auditLine_maxLen];
+    auditLine[0] = '\0';
+    appendInt(auditLine, auditCount + 1, auditLine_maxLen);
+    appendString(auditLine, " | ", auditLine_maxLen);
+    appendString(auditLine, commandText, auditLine_maxLen - 60); // leave room for the rest
+    if (result == cmdResult_ok) appendString(auditLine, " | OK | F", auditLine_maxLen);
+    else if (result == cmdResult_rejected) appendString(auditLine, " | REJECTED | F", auditLine_maxLen);
+    else appendString(auditLine, " | INFO | F", auditLine_maxLen);
+    appendInt(auditLine, floor, auditLine_maxLen);
+    appendString(auditLine, "-R", auditLine_maxLen);
+    appendInt(auditLine, room, auditLine_maxLen);
+    appendString(auditLine, " | E=", auditLine_maxLen);
+    appendInt(auditLine, energy, auditLine_maxLen);
+    appendString(auditLine, " T=", auditLine_maxLen);
+    appendInt(auditLine, time, auditLine_maxLen);
+    appendString(auditLine, " S=", auditLine_maxLen);
+    appendInt(auditLine, score, auditLine_maxLen);
+    appendAuditEntry(auditLog, auditCount, auditCapacity, auditLine);
 }
 
 // Carries out ONE typed command and returns cmdResult_ok, cmdResult_rejected,
@@ -628,7 +628,7 @@ int processCommand(const char* commandLine,
     }
 
     int result = cmdResult_info;
-    int& roomCount = entityCounts[playerFloor - 1][playerRoom - 1];
+    int& currentRoomItemCount = entityCounts[playerFloor - 1][playerRoom - 1];
 
     if (stringEquals(verb, "move") || stringEquals(verb, "go") || stringEquals(verb, "m")) {
         int targetFloor = 0;
@@ -639,53 +639,53 @@ int processCommand(const char* commandLine,
             renderExits(playerFloor, playerRoom, horizontalConn);
             result = cmdResult_rejected;
         } else {
-            bool moved = handleMoveCommand(targetFloor, targetRoom, playerFloor, playerRoom,
+            bool playerMoved = handleMoveCommand(targetFloor, targetRoom, playerFloor, playerRoom,
                                            energy, time, horizontalConn, inventory, inventoryCount,
                                            emergencyTripsLeft, objectives[OBJ_LIFT2_ACTIVE]);
-            result = moved ? cmdResult_ok : cmdResult_rejected;
+            result = playerMoved ? cmdResult_ok : cmdResult_rejected;
         }
     } else if (stringEquals(verb, "inspect") || stringEquals(verb, "search") ||
                stringEquals(verb, "i")) {
-        bool done = handleInspectCommand(playerFloor, playerRoom, energy, time,
-                                         roomEntities, roomCount, objectives, score);
-        result = done ? cmdResult_ok : cmdResult_rejected;
+        bool actionDone = handleInspectCommand(playerFloor, playerRoom, energy, time,
+                                         roomEntities, currentRoomItemCount, objectives, score);
+        result = actionDone ? cmdResult_ok : cmdResult_rejected;
     } else if (stringEquals(verb, "collect") || stringEquals(verb, "take") ||
                stringEquals(verb, "pick") || stringEquals(verb, "c")) {
         toLowerCase(argument);
-        char symbol = symbolFromArgument(argument);
-        if (symbol == ENT_NONE || !isEntitySymbol(symbol)) {
+        char itemSymbol = symbolFromArgument(argument);
+        if (itemSymbol == ENT_NONE || !isEntitySymbol(itemSymbol)) {
             std::cout << "Collect what? Give an item symbol or name, e.g. collect key.\n";
             result = cmdResult_rejected;
         } else {
-            bool done = handleCollectCommand(symbol, playerFloor, playerRoom, energy, time, score,
-                                             roomEntities, roomCount, inventory, inventoryCount,
+            bool actionDone = handleCollectCommand(itemSymbol, playerFloor, playerRoom, energy, time, score,
+                                             roomEntities, currentRoomItemCount, inventory, inventoryCount,
                                              objectives);
-            if (done && symbol == ENT_EMERGENCY_CARD) emergencyTripsLeft = emergencyCard_trips;
-            result = done ? cmdResult_ok : cmdResult_rejected;
+            if (actionDone && itemSymbol == ENT_EMERGENCY_CARD) emergencyTripsLeft = emergencyCard_trips;
+            result = actionDone ? cmdResult_ok : cmdResult_rejected;
         }
     } else if (stringEquals(verb, "use") || stringEquals(verb, "u")) {
         toLowerCase(argument);
-        char symbol = symbolFromArgument(argument);
-        if (symbol == ENT_NONE || !isEntitySymbol(symbol)) {
+        char itemSymbol = symbolFromArgument(argument);
+        if (itemSymbol == ENT_NONE || !isEntitySymbol(itemSymbol)) {
             std::cout << "Use what? Give an item symbol or name, e.g. use fuse.\n";
             result = cmdResult_rejected;
         } else {
-            bool done = handleUseCommand(symbol, playerFloor, playerRoom, energy, time, score,
+            bool actionDone = handleUseCommand(itemSymbol, playerFloor, playerRoom, energy, time, score,
                                          inventory, inventoryCount, objectives);
             // The rescued passenger and the secured cat leave their rooms.
-            if (done && symbol == ENT_MEDICAL_KIT) {
-                removeEntityFromRoom(roomEntities, playerFloor, playerRoom, roomCount, ENT_PASSENGER);
+            if (actionDone && itemSymbol == ENT_MEDICAL_KIT) {
+                removeEntityFromRoom(roomEntities, playerFloor, playerRoom, currentRoomItemCount, ENT_PASSENGER);
             }
-            if (done && symbol == ENT_CAT_CARRIER) {
-                removeEntityFromRoom(roomEntities, playerFloor, playerRoom, roomCount, ENT_CAT);
+            if (actionDone && itemSymbol == ENT_CAT_CARRIER) {
+                removeEntityFromRoom(roomEntities, playerFloor, playerRoom, currentRoomItemCount, ENT_CAT);
             }
-            result = done ? cmdResult_ok : cmdResult_rejected;
+            result = actionDone ? cmdResult_ok : cmdResult_rejected;
         }
     } else if (stringEquals(verb, "unlock")) {
-        bool done = handleUnlockCabinetCommand(argument, playerFloor, playerRoom, objectives,
-                                               score, roomEntities, roomCount);
-        if (done) applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
-        result = done ? cmdResult_ok : cmdResult_rejected;
+        bool actionDone = handleUnlockCabinetCommand(argument, playerFloor, playerRoom, objectives,
+                                               score, roomEntities, currentRoomItemCount);
+        if (actionDone) applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
+        result = actionDone ? cmdResult_ok : cmdResult_rejected;
     } else if (stringEquals(verb, "look") || stringEquals(verb, "l") || stringEquals(verb, "exits")) {
         showTurn(playerFloor, playerRoom, energy, time, score, inventory, inventoryCount,
                  emergencyTripsLeft, horizontalConn, roomEntities, entityCounts);
@@ -733,9 +733,9 @@ int processCommand(const char* commandLine,
         renderExits(playerFloor, playerRoom, horizontalConn);
         result = cmdResult_rejected;
     } else {
-        int typedFloorOnly = 0;
-        if (parseFloorOnly(verb, typedFloorOnly)) {
-            printFloorHint(typedFloorOnly);
+        int typedFloorNumber = 0;
+        if (parseFloorOnly(verb, typedFloorNumber)) {
+            printFloorHint(typedFloorNumber);
         } else {
             std::cout << "Unknown command '" << verb << "'. To move, type move and a room (for example "
                       << "move F2-R1). Type help for all commands.\n";
@@ -760,13 +760,13 @@ void finishSession(bool gameOver,
                    const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR],
                    const char* const* auditLog, int auditCount) {
     // The final state is always saved, whether the game was paused or finished.
-    bool saved = saveGameStateToFile(saveFile_path, playerFloor, playerRoom, energy, time, score,
+    bool stateSaved = saveGameStateToFile(saveFile_path, playerFloor, playerRoom, energy, time, score,
                                      inventory, inventoryCount, objectives, emergencyTripsLeft,
                                      roomEntities, entityCounts);
 
     if (gameOver) {
-        bool victory = objectives[OBJ_MISSION_WON];
-        if (victory) {
+        bool playerWon = objectives[OBJ_MISSION_WON];
+        if (playerWon) {
             printHeader("VICTORY - the last train leaves with everyone on board!");
             std::cout << " Full mission bonus: +" << SCORE_MISSION_VICTORY << " points\n";
         } else {
@@ -776,11 +776,11 @@ void finishSession(bool gameOver,
         renderDashboard(playerFloor, playerRoom, energy, time, score, inventory, inventoryCount,
                         emergencyTripsLeft);
         renderObjectivesChecklist(objectives);
-        writeGameSummaryReport(summaryFile_path, score, energy, time, objectives, victory);
+        writeGameSummaryReport(summaryFile_path, score, energy, time, objectives, playerWon);
         if (appendSessionAudit(summaryFile_path, auditLog, auditCount)) {
             std::cout << "\nSummary written to " << summaryFile_path << ".\n";
         }
-    } else if (saved) {
+    } else if (stateSaved) {
         std::cout << "\nGame paused and saved to " << saveFile_path
                   << ". Choose 'resume' next time to continue.\n";
     } else {
@@ -812,28 +812,28 @@ void runSimulation(int& playerFloor, int& playerRoom,
     showTurn(playerFloor, playerRoom, energy, time, score, inventory, inventoryCount,
              emergencyTripsLeft, horizontalConn, roomEntities, entityCounts);
 
-    char line[MAX_LINE_LEN];
+    char inputLine[MAX_LINE_LEN];
     bool gameOver = false;
     bool paused = false;
 
     while (!gameOver && !paused) {
         std::cout << "\n> " << std::flush;
-        if (!readLine(std::cin, line, MAX_LINE_LEN)) {
+        if (!readLine(std::cin, inputLine, MAX_LINE_LEN)) {
             std::cout << "\n(End of input.)\n";
             paused = true;
             break;
         }
-        trimWhitespace(line);
-        if (line[0] == '\0') continue;
+        trimWhitespace(inputLine);
+        if (inputLine[0] == '\0') continue;
 
-        int result = processCommand(line, playerFloor, playerRoom, energy, time, score,
+        int result = processCommand(inputLine, playerFloor, playerRoom, energy, time, score,
                                     inventory, inventoryCount, objectives, emergencyTripsLeft,
                                     horizontalConn, roomEntities, entityCounts);
         if (result == cmdResult_quit) {
             paused = true;
             break;
         }
-        recordAudit(auditLog, auditCount, auditCapacity, line, result,
+        recordAudit(auditLog, auditCount, auditCapacity, inputLine, result,
                     playerFloor, playerRoom, energy, time, score);
 
         if (checkEndConditions(energy, time, objectives)) {

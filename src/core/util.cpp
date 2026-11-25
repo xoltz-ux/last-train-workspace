@@ -1,12 +1,10 @@
 #include "util.h"
+#include <iostream>
 
 // Primitive helper utilities, clamping, and screen control
 
-#include <iostream>
-
-
-static bool isSpaceChar(char c) {
-    return c == ' ' || c == '\t' || c == '\r' || c == '\n';
+static bool isSpaceChar(char character) {
+    return character == ' ' || character == '\t' || character == '\r' || character == '\n';
 }
 
 int clampInt(int val, int minVal, int maxVal) {
@@ -25,16 +23,16 @@ int stringLength(const char* str) {
 // Removes leading and trailing whitespace in place.
 void trimWhitespace(char* str) {
     if (str == nullptr) return;
-    int start = 0;
-    while (isSpaceChar(str[start])) start++;
-    int end = stringLength(str);
-    while (end > start && isSpaceChar(str[end - 1])) end--;
-    int writePos = 0;
-    for (int readPos = start; readPos < end; readPos++) {
-        str[writePos] = str[readPos];
-        writePos++;
+    int firstKept = 0;
+    while (isSpaceChar(str[firstKept])) firstKept++;
+    int afterLastKept = stringLength(str);
+    while (afterLastKept > firstKept && isSpaceChar(str[afterLastKept - 1])) afterLastKept--;
+    int writeIndex = 0;
+    for (int readIndex = firstKept; readIndex < afterLastKept; readIndex++) {
+        str[writeIndex] = str[readIndex];
+        writeIndex++;
     }
-    str[writePos] = '\0';
+    str[writeIndex] = '\0';
 }
 
 bool stringEquals(const char* a, const char* b) {
@@ -50,63 +48,63 @@ bool stringEquals(const char* a, const char* b) {
 // Copies src into dest, never writing past destSize characters.
 void copyString(char* dest, const char* src, int destSize) {
     if (dest == nullptr || destSize <= 0) return;
-    int i = 0;
+    int charIndex = 0;
     if (src != nullptr) {
-        while (src[i] != '\0' && i < destSize - 1) {
-            dest[i] = src[i];
-            i++;
+        while (src[charIndex] != '\0' && charIndex < destSize - 1) {
+            dest[charIndex] = src[charIndex];
+            charIndex++;
         }
     }
-    dest[i] = '\0';
+    dest[charIndex] = '\0';
 }
 
 // Adds src to the end of dest, never writing past destSize characters.
 void appendString(char* dest, const char* src, int destSize) {
     if (dest == nullptr || src == nullptr || destSize <= 0) return;
-    int pos = stringLength(dest);
-    int i = 0;
-    while (src[i] != '\0' && pos < destSize - 1) {
-        dest[pos] = src[i];
-        pos++;
-        i++;
+    int writeIndex = stringLength(dest);
+    int readIndex = 0;
+    while (src[readIndex] != '\0' && writeIndex < destSize - 1) {
+        dest[writeIndex] = src[readIndex];
+        writeIndex++;
+        readIndex++;
     }
-    dest[pos] = '\0';
+    dest[writeIndex] = '\0';
 }
 
 // Adds a whole number, written in decimal, to the end of dest.
 void appendInt(char* dest, int value, int destSize) {
-    char digits[12];
-    int count = 0;
-    bool negative = value < 0;
-    int remaining = negative ? -value : value;
-    if (remaining == 0) {
-        digits[count] = '0';
-        count++;
+    char reversedDigits[12];
+    int digitCount = 0;
+    bool isNegative = value < 0;
+    int valueLeft = isNegative ? -value : value;
+    if (valueLeft == 0) {
+        reversedDigits[digitCount] = '0';
+        digitCount++;
     }
-    while (remaining > 0 && count < 11) {
-        digits[count] = static_cast<char>('0' + remaining % 10);
-        count++;
-        remaining /= 10;
+    while (valueLeft > 0 && digitCount < 11) {
+        reversedDigits[digitCount] = static_cast<char>('0' + valueLeft % 10);
+        digitCount++;
+        valueLeft /= 10;
     }
-    char text[13];
-    int pos = 0;
-    if (negative) {
-        text[pos] = '-';
-        pos++;
+    char numberText[13];
+    int textIndex = 0;
+    if (isNegative) {
+        numberText[textIndex] = '-';
+        textIndex++;
     }
-    for (int i = count - 1; i >= 0; i--) {
-        text[pos] = digits[i];
-        pos++;
+    for (int digitIndex = digitCount - 1; digitIndex >= 0; digitIndex--) {
+        numberText[textIndex] = reversedDigits[digitIndex];
+        textIndex++;
     }
-    text[pos] = '\0';
-    appendString(dest, text, destSize);
+    numberText[textIndex] = '\0';
+    appendString(dest, numberText, destSize);
 }
 
 void toLowerCase(char* str) {
     if (str == nullptr) return;
-    for (int i = 0; str[i] != '\0'; i++) {
-        if (str[i] >= 'A' && str[i] <= 'Z') {
-            str[i] = static_cast<char>(str[i] - 'A' + 'a');
+    for (int charIndex = 0; str[charIndex] != '\0'; charIndex++) {
+        if (str[charIndex] >= 'A' && str[charIndex] <= 'Z') {
+            str[charIndex] = static_cast<char>(str[charIndex] - 'A' + 'a');
         }
     }
 }
@@ -114,23 +112,23 @@ void toLowerCase(char* str) {
 // Converts text such as "42" or "-7" to a number. Rejects anything else.
 bool parseInt(const char* text, int& outValue) {
     if (text == nullptr || text[0] == '\0') return false;
-    int i = 0;
-    bool negative = false;
+    int charIndex = 0;
+    bool isNegative = false;
     if (text[0] == '-' || text[0] == '+') {
-        negative = (text[0] == '-');
-        i = 1;
+        isNegative = (text[0] == '-');
+        charIndex = 1;
     }
-    if (text[i] == '\0') return false;
-    int value = 0;
+    if (text[charIndex] == '\0') return false;
+    int parsedValue = 0;
     int digitCount = 0;
-    while (text[i] != '\0') {
-        if (text[i] < '0' || text[i] > '9') return false;
+    while (text[charIndex] != '\0') {
+        if (text[charIndex] < '0' || text[charIndex] > '9') return false;
         if (digitCount >= 9) return false; // would overflow an int
-        value = value * 10 + (text[i] - '0');
+        parsedValue = parsedValue * 10 + (text[charIndex] - '0');
         digitCount++;
-        i++;
+        charIndex++;
     }
-    outValue = negative ? -value : value;
+    outValue = isNegative ? -parsedValue : parsedValue;
     return true;
 }
 
@@ -141,22 +139,22 @@ bool isValidRoom(int floor, int room) {
 // Accepts "F2-R1", "f2-r1", "F2R1", "2-1" or "2 1".
 bool parseRoomLabel(const char* text, int& outFloor, int& outRoom) {
     if (text == nullptr) return false;
-    int numbers[2] = { 0, 0 };
-    int found = 0;
-    for (int i = 0; text[i] != '\0'; i++) {
-        char c = text[i];
-        if (c >= '0' && c <= '9') {
-            if (found >= 2) return false;
-            numbers[found] = c - '0';
-            found++;
-        } else if (c != 'F' && c != 'f' && c != 'R' && c != 'r' &&
-                   c != '-' && c != ' ' && c != '\t') {
+    int digitsRead[2] = { 0, 0 };
+    int digitCount = 0;
+    for (int charIndex = 0; text[charIndex] != '\0'; charIndex++) {
+        char character = text[charIndex];
+        if (character >= '0' && character <= '9') {
+            if (digitCount >= 2) return false;
+            digitsRead[digitCount] = character - '0';
+            digitCount++;
+        } else if (character != 'F' && character != 'f' && character != 'R' && character != 'r' &&
+                   character != '-' && character != ' ' && character != '\t') {
             return false;
         }
     }
-    if (found != 2 || !isValidRoom(numbers[0], numbers[1])) return false;
-    outFloor = numbers[0];
-    outRoom = numbers[1];
+    if (digitCount != 2 || !isValidRoom(digitsRead[0], digitsRead[1])) return false;
+    outFloor = digitsRead[0];
+    outRoom = digitsRead[1];
     return true;
 }
 
@@ -169,14 +167,14 @@ bool readLine(std::istream& in, char* buffer, int bufferSize) {
     if (in.fail()) {
         if (in.eof()) return false;
         in.clear();
-        char extra;
-        while (in.get(extra) && extra != '\n') {
+        char discardedChar;
+        while (in.get(discardedChar) && discardedChar != '\n') {
             // discard the part of the line that did not fit
         }
     }
-    int length = stringLength(buffer);
-    if (length > 0 && buffer[length - 1] == '\r') {
-        buffer[length - 1] = '\0'; // Windows line ending
+    int lineLength = stringLength(buffer);
+    if (lineLength > 0 && buffer[lineLength - 1] == '\r') {
+        buffer[lineLength - 1] = '\0'; // Windows line ending
     }
     return true;
 }

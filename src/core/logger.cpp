@@ -52,11 +52,11 @@ bool saveGameStateToFile(const char* filename,
     for (int i = 0; i < NUM_OBJECTIVES; i++) file << ' ' << (objectives[i] ? 1 : 0);
     file << '\n';
 
-    for (int f = 0; f < NUM_FLOORS; f++) {
-        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
-            int count = clampInt(entityCounts[f][r], 0, MAX_ENTITIES_PER_ROOM);
-            file << "ROOM " << (f + 1) << ' ' << (r + 1) << ' ' << count;
-            for (int e = 0; e < count; e++) file << ' ' << roomEntities[f][r][e];
+    for (int floorIdx = 0; floorIdx < NUM_FLOORS; floorIdx++) {
+        for (int roomIdx = 0; roomIdx < ROOMS_PER_FLOOR; roomIdx++) {
+            int itemCount = clampInt(entityCounts[floorIdx][roomIdx], 0, MAX_ENTITIES_PER_ROOM);
+            file << "ROOM " << (floorIdx + 1) << ' ' << (roomIdx + 1) << ' ' << itemCount;
+            for (int itemIdx = 0; itemIdx < itemCount; itemIdx++) file << ' ' << roomEntities[floorIdx][roomIdx][itemIdx];
             file << '\n';
         }
     }
@@ -65,17 +65,17 @@ bool saveGameStateToFile(const char* filename,
 
 // Reads the next word and checks that it is the expected record name.
 static bool expectWord(std::ifstream& file, const char* expected) {
-    char word[MAX_NAME_LEN];
+    char foundWord[MAX_NAME_LEN];
     file.width(MAX_NAME_LEN);
-    file >> word;
-    return !file.fail() && stringEquals(word, expected);
+    file >> foundWord;
+    return !file.fail() && stringEquals(foundWord, expected);
 }
 
 static bool readIntInRange(std::ifstream& file, int minValue, int maxValue, int& outValue) {
-    int value = 0;
-    file >> value;
-    if (file.fail() || value < minValue || value > maxValue) return false;
-    outValue = value;
+    int readValue = 0;
+    file >> readValue;
+    if (file.fail() || readValue < minValue || readValue > maxValue) return false;
+    outValue = readValue;
     return true;
 }
 
@@ -93,8 +93,8 @@ bool loadGameStateFromFile(const char* filename,
     std::ifstream file(filename);
     if (!file.is_open()) return false;
 
-    int version = 0;
-    int newFloor = 0, newRoom = 0, newEnergy = 0, newTime = 0, newScore = 0, newTrips = 0;
+    int fileVersion = 0;
+    int newFloor = 0, newRoom = 0, newEnergy = 0, newTime = 0, newScore = 0, newTripsLeft = 0;
     int newInventoryCount = 0;
     char newInventory[MAX_INVENTORY_CAPACITY];
     bool newObjectives[NUM_OBJECTIVES];
@@ -102,7 +102,7 @@ bool loadGameStateFromFile(const char* filename,
     int newCounts[NUM_FLOORS][ROOMS_PER_FLOOR];
 
     if (!expectWord(file, saveFile_header)) return false;
-    if (!readIntInRange(file, saveFile_version, saveFile_version, version)) return false;
+    if (!readIntInRange(file, saveFile_version, saveFile_version, fileVersion)) return false;
 
     if (!expectWord(file, "PLAYER")) return false;
     if (!readIntInRange(file, 1, NUM_FLOORS, newFloor)) return false;
@@ -112,39 +112,39 @@ bool loadGameStateFromFile(const char* filename,
     if (!expectWord(file, "TIME") || !readIntInRange(file, 0, MAX_TIME, newTime)) return false;
     if (!expectWord(file, "SCORE") || !readIntInRange(file, 0, score_max, newScore)) return false;
     if (!expectWord(file, "EMERGENCY_TRIPS") ||
-        !readIntInRange(file, 0, emergencyCard_trips, newTrips)) return false;
+        !readIntInRange(file, 0, emergencyCard_trips, newTripsLeft)) return false;
 
     if (!expectWord(file, "INVENTORY")) return false;
     if (!readIntInRange(file, 0, MAX_INVENTORY_CAPACITY, newInventoryCount)) return false;
     for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++) newInventory[i] = ENT_NONE;
     for (int i = 0; i < newInventoryCount; i++) {
-        char symbol = ENT_NONE;
-        file >> symbol;
-        if (file.fail() || !isEntitySymbol(symbol)) return false;
-        newInventory[i] = symbol;
+        char itemSymbol = ENT_NONE;
+        file >> itemSymbol;
+        if (file.fail() || !isEntitySymbol(itemSymbol)) return false;
+        newInventory[i] = itemSymbol;
     }
 
     if (!expectWord(file, "OBJECTIVES")) return false;
     for (int i = 0; i < NUM_OBJECTIVES; i++) {
-        int flag = 0;
-        if (!readIntInRange(file, 0, 1, flag)) return false;
-        newObjectives[i] = (flag == 1);
+        int objectiveFlag = 0;
+        if (!readIntInRange(file, 0, 1, objectiveFlag)) return false;
+        newObjectives[i] = (objectiveFlag == 1);
     }
 
-    for (int f = 0; f < NUM_FLOORS; f++) {
-        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
-            int fileFloor = 0, fileRoom = 0, count = 0;
+    for (int floorIdx = 0; floorIdx < NUM_FLOORS; floorIdx++) {
+        for (int roomIdx = 0; roomIdx < ROOMS_PER_FLOOR; roomIdx++) {
+            int savedFloor = 0, savedRoom = 0, itemCount = 0;
             if (!expectWord(file, "ROOM")) return false;
-            if (!readIntInRange(file, f + 1, f + 1, fileFloor)) return false;
-            if (!readIntInRange(file, r + 1, r + 1, fileRoom)) return false;
-            if (!readIntInRange(file, 0, MAX_ENTITIES_PER_ROOM, count)) return false;
-            newCounts[f][r] = count;
-            for (int e = 0; e < MAX_ENTITIES_PER_ROOM; e++) newEntities[f][r][e] = ENT_NONE;
-            for (int e = 0; e < count; e++) {
-                char symbol = ENT_NONE;
-                file >> symbol;
-                if (file.fail() || !isEntitySymbol(symbol)) return false;
-                newEntities[f][r][e] = symbol;
+            if (!readIntInRange(file, floorIdx + 1, floorIdx + 1, savedFloor)) return false;
+            if (!readIntInRange(file, roomIdx + 1, roomIdx + 1, savedRoom)) return false;
+            if (!readIntInRange(file, 0, MAX_ENTITIES_PER_ROOM, itemCount)) return false;
+            newCounts[floorIdx][roomIdx] = itemCount;
+            for (int itemIdx = 0; itemIdx < MAX_ENTITIES_PER_ROOM; itemIdx++) newEntities[floorIdx][roomIdx][itemIdx] = ENT_NONE;
+            for (int itemIdx = 0; itemIdx < itemCount; itemIdx++) {
+                char itemSymbol = ENT_NONE;
+                file >> itemSymbol;
+                if (file.fail() || !isEntitySymbol(itemSymbol)) return false;
+                newEntities[floorIdx][roomIdx][itemIdx] = itemSymbol;
             }
         }
     }
@@ -155,15 +155,15 @@ bool loadGameStateFromFile(const char* filename,
     energy = newEnergy;
     time = newTime;
     score = newScore;
-    emergencyTripsLeft = newTrips;
+    emergencyTripsLeft = newTripsLeft;
     inventoryCount = newInventoryCount;
     for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++) inventory[i] = newInventory[i];
     for (int i = 0; i < NUM_OBJECTIVES; i++) objectives[i] = newObjectives[i];
-    for (int f = 0; f < NUM_FLOORS; f++) {
-        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
-            entityCounts[f][r] = newCounts[f][r];
-            for (int e = 0; e < MAX_ENTITIES_PER_ROOM; e++) {
-                roomEntities[f][r][e] = newEntities[f][r][e];
+    for (int floorIdx = 0; floorIdx < NUM_FLOORS; floorIdx++) {
+        for (int roomIdx = 0; roomIdx < ROOMS_PER_FLOOR; roomIdx++) {
+            entityCounts[floorIdx][roomIdx] = newCounts[floorIdx][roomIdx];
+            for (int itemIdx = 0; itemIdx < MAX_ENTITIES_PER_ROOM; itemIdx++) {
+                roomEntities[floorIdx][roomIdx][itemIdx] = newEntities[floorIdx][roomIdx][itemIdx];
             }
         }
     }
@@ -202,17 +202,17 @@ void writeGameSummaryReport(const char* filename,
 
     file << "\nOBJECTIVE CHECKLIST\n";
     file << "-------------------\n";
-    int completed = 0;
-    int total = 0;
+    int objectivesDone = 0;
+    int objectivesListed = 0;
     for (int i = 0; i < NUM_OBJECTIVES; i++) {
         if (i == OBJ_MISSION_FAILED) continue;
-        total++;
-        if (objectives[i]) completed++;
+        objectivesListed++;
+        if (objectives[i]) objectivesDone++;
         file << (objectives[i] ? "[X] " : "[ ] ") << getObjectiveName(i);
         if (getObjectivePoints(i) > 0) file << " (+" << getObjectivePoints(i) << ")";
         file << "\n";
     }
-    file << "Objectives completed: " << completed << " / " << total << "\n";
+    file << "Objectives completed: " << objectivesDone << " / " << objectivesListed << "\n";
 }
 
 // ---------------------------------------------------------------------------
@@ -227,17 +227,17 @@ bool appendAuditEntry(char**& entries, int& count, int& capacity, const char* te
 
     if (count >= capacity) {
         int newCapacity = (capacity == 0) ? 16 : capacity * 2;
-        char** bigger = new char*[newCapacity];
-        for (int i = 0; i < count; i++) bigger[i] = entries[i];
-        for (int i = count; i < newCapacity; i++) bigger[i] = nullptr;
+        char** largerArray = new char*[newCapacity];
+        for (int i = 0; i < count; i++) largerArray[i] = entries[i];
+        for (int i = count; i < newCapacity; i++) largerArray[i] = nullptr;
         delete[] entries;
-        entries = bigger;
+        entries = largerArray;
         capacity = newCapacity;
     }
 
-    int length = stringLength(text);
-    entries[count] = new char[length + 1];
-    copyString(entries[count], text, length + 1);
+    int textLength = stringLength(text);
+    entries[count] = new char[textLength + 1];
+    copyString(entries[count], text, textLength + 1);
     count++;
     return true;
 }

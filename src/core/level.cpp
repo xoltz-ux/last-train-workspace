@@ -106,86 +106,86 @@ int getObjectivePoints(int objectiveIndex) {
 // skipped automatically.
 
 // Finds the four room labels on a line. Stores the column of each 'F'.
-static bool findRoomLabels(const char* line, int labelCol[ROOMS_PER_FLOOR], int& floorOnLine) {
-    int length = stringLength(line);
-    int found = 0;
+static bool findRoomLabels(const char* line, int labelColumns[ROOMS_PER_FLOOR], int& floorOnLine) {
+    int lineLength = stringLength(line);
+    int labelsFound = 0;
     floorOnLine = 0;
-    for (int pos = 0; pos + 4 < length; pos++) {
-        bool isLabel = line[pos] == 'F' && isDigitChar(line[pos + 1]) &&
-                       line[pos + 2] == '-' && line[pos + 3] == 'R' &&
-                       isDigitChar(line[pos + 4]);
-        if (!isLabel) continue;
+    for (int column = 0; column + 4 < lineLength; column++) {
+        bool looksLikeLabel = line[column] == 'F' && isDigitChar(line[column + 1]) &&
+                       line[column + 2] == '-' && line[column + 3] == 'R' &&
+                       isDigitChar(line[column + 4]);
+        if (!looksLikeLabel) continue;
 
-        int floor = line[pos + 1] - '0';
-        int room = line[pos + 4] - '0';
-        if (found >= ROOMS_PER_FLOOR) return false;   // too many labels
-        if (room != found + 1) return false;          // must be R1, R2, R3, R4 in order
-        if (found == 0) {
-            floorOnLine = floor;
-        } else if (floor != floorOnLine) {
+        int labelFloor = line[column + 1] - '0';
+        int labelRoom = line[column + 4] - '0';
+        if (labelsFound >= ROOMS_PER_FLOOR) return false;   // too many labels
+        if (labelRoom != labelsFound + 1) return false;          // must be R1, R2, R3, R4 in order
+        if (labelsFound == 0) {
+            floorOnLine = labelFloor;
+        } else if (labelFloor != floorOnLine) {
             return false;                             // labels from different floors
         }
-        labelCol[found] = pos;
-        found++;
-        pos += 4;
+        labelColumns[labelsFound] = column;
+        labelsFound++;
+        column += 4;
     }
-    return found == ROOMS_PER_FLOOR && floorOnLine >= 1 && floorOnLine <= NUM_FLOORS;
+    return labelsFound == ROOMS_PER_FLOOR && floorOnLine >= 1 && floorOnLine <= NUM_FLOORS;
 }
 
 // Reads the connector drawn between two labels. Returns '\0' if unrecognised.
-static char readConnector(const char* line, int fromCol, int toCol) {
-    char token[2] = { '\0', '\0' };
-    int count = 0;
-    for (int col = fromCol; col < toCol; col++) {
-        if (line[col] == ' ' || line[col] == '\t') continue;
-        if (count >= 2) return '\0';
-        token[count] = line[col];
-        count++;
+static char readConnector(const char* line, int startColumn, int endColumn) {
+    char connectorText[2] = { '\0', '\0' };
+    int charsFound = 0;
+    for (int column = startColumn; column < endColumn; column++) {
+        if (line[column] == ' ' || line[column] == '\t') continue;
+        if (charsFound >= 2) return '\0';
+        connectorText[charsFound] = line[column];
+        charsFound++;
     }
-    if (count == 0) return CONN_SOLID_WALL;
-    if (count == 1) {
-        if (token[0] == CONN_DOOR) return CONN_DOOR;
-        if (token[0] == CONN_WINDOW) return CONN_WINDOW;
-        if (token[0] == CONN_LOCKED_DOOR) return CONN_LOCKED_DOOR;
-        if (token[0] == CONN_SOLID_WALL || token[0] == '|') return CONN_SOLID_WALL;
+    if (charsFound == 0) return CONN_SOLID_WALL;
+    if (charsFound == 1) {
+        if (connectorText[0] == CONN_DOOR) return CONN_DOOR;
+        if (connectorText[0] == CONN_WINDOW) return CONN_WINDOW;
+        if (connectorText[0] == CONN_LOCKED_DOOR) return CONN_LOCKED_DOOR;
+        if (connectorText[0] == CONN_SOLID_WALL || connectorText[0] == '|') return CONN_SOLID_WALL;
         return '\0';
     }
-    if (token[0] == 'L' && token[1] == '1') return conn_liftOne; // "L1" is the lift, not a locked door
+    if (connectorText[0] == 'L' && connectorText[1] == '1') return conn_liftOne; // "L1" is the lift, not a locked door
     return '\0';
 }
 
 // Places the symbols of an entity row into the rooms of one floor.
-static bool readEntityRow(const char* line, const int labelCol[ROOMS_PER_FLOOR],
-                          int rightBorder, int floorIndex,
+static bool readEntityRow(const char* line, const int labelColumns[ROOMS_PER_FLOOR],
+                          int rightWallColumn, int floorIndex,
                           char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                           int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]) {
-    int length = stringLength(line);
-    int leftBorder = labelCol[0] - 2;
-    for (int col = leftBorder + 1; col < rightBorder && col < length; col++) {
-        if (col < 0) continue;
-        char symbol = line[col];
-        if (symbol == ' ' || symbol == '\t' || symbol == '|') continue;
+    int lineLength = stringLength(line);
+    int leftWallColumn = labelColumns[0] - 2;
+    for (int column = leftWallColumn + 1; column < rightWallColumn && column < lineLength; column++) {
+        if (column < 0) continue;
+        char itemSymbol = line[column];
+        if (itemSymbol == ' ' || itemSymbol == '\t' || itemSymbol == '|') continue;
 
-        if (!isEntitySymbol(symbol)) {
-            std::cerr << "Map error: unknown symbol '" << symbol << "' on floor "
+        if (!isEntitySymbol(itemSymbol)) {
+            std::cerr << "Map error: unknown symbol '" << itemSymbol << "' on floor "
                       << (floorIndex + 1) << ".\n";
             return false;
         }
         // The room separator sits two columns before each label.
         int roomIndex = 0;
-        for (int r = 1; r < ROOMS_PER_FLOOR; r++) {
-            if (col > labelCol[r] - 2) roomIndex = r;
+        for (int labelIdx = 1; labelIdx < ROOMS_PER_FLOOR; labelIdx++) {
+            if (column > labelColumns[labelIdx] - 2) roomIndex = labelIdx;
         }
-        int copies = (symbol == ENT_ENERGY_PACK) ? energyPack_count : 1;
-        for (int c = 0; c < copies; c++) {
-            int count = entityCounts[floorIndex][roomIndex];
-            if (count >= MAX_ENTITIES_PER_ROOM) {
+        int copiesToAdd = (itemSymbol == ENT_ENERGY_PACK) ? energyPack_count : 1;
+        for (int copyIdx = 0; copyIdx < copiesToAdd; copyIdx++) {
+            int itemsInRoom = entityCounts[floorIndex][roomIndex];
+            if (itemsInRoom >= MAX_ENTITIES_PER_ROOM) {
                 std::cerr << "Map error: too many items in one room on floor "
                           << (floorIndex + 1) << ".\n";
                 return false;
             }
-            roomEntities[floorIndex][roomIndex][count] = symbol;
-            entityCounts[floorIndex][roomIndex] = count + 1;
+            roomEntities[floorIndex][roomIndex][itemsInRoom] = itemSymbol;
+            entityCounts[floorIndex][roomIndex] = itemsInRoom + 1;
         }
     }
     return true;
@@ -195,11 +195,11 @@ bool loadBuildingMap(const char* filename,
                      char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
                      char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                      int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]) {
-    for (int f = 0; f < NUM_FLOORS; f++) {
-        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
-            entityCounts[f][r] = 0;
-            for (int e = 0; e < MAX_ENTITIES_PER_ROOM; e++) roomEntities[f][r][e] = ENT_NONE;
-            if (r < ROOMS_PER_FLOOR - 1) horizontalConn[f][r] = CONN_NONE;
+    for (int floorIdx = 0; floorIdx < NUM_FLOORS; floorIdx++) {
+        for (int roomIdx = 0; roomIdx < ROOMS_PER_FLOOR; roomIdx++) {
+            entityCounts[floorIdx][roomIdx] = 0;
+            for (int itemIdx = 0; itemIdx < MAX_ENTITIES_PER_ROOM; itemIdx++) roomEntities[floorIdx][roomIdx][itemIdx] = ENT_NONE;
+            if (roomIdx < ROOMS_PER_FLOOR - 1) horizontalConn[floorIdx][roomIdx] = CONN_NONE;
         }
     }
     if (filename == nullptr) return false;
@@ -211,9 +211,9 @@ bool loadBuildingMap(const char* filename,
     char line[MAX_LINE_LEN];
 
     while (readLine(file, line, MAX_LINE_LEN)) {
-        int labelCol[ROOMS_PER_FLOOR];
+        int labelColumns[ROOMS_PER_FLOOR];
         int floorNumber = 0;
-        if (!findRoomLabels(line, labelCol, floorNumber)) continue;
+        if (!findRoomLabels(line, labelColumns, floorNumber)) continue;
 
         int floorIndex = floorNumber - 1;
         if (floorSeen[floorIndex]) {
@@ -223,22 +223,22 @@ bool loadBuildingMap(const char* filename,
         floorSeen[floorIndex] = true;
         floorsParsed++;
 
-        for (int r = 0; r < ROOMS_PER_FLOOR - 1; r++) {
-            char conn = readConnector(line, labelCol[r] + 5, labelCol[r + 1]);
-            if (conn == '\0') {
-                std::cerr << "Map error: bad connector between rooms " << (r + 1)
-                          << " and " << (r + 2) << " on floor " << floorNumber << ".\n";
+        for (int roomIdx = 0; roomIdx < ROOMS_PER_FLOOR - 1; roomIdx++) {
+            char connector = readConnector(line, labelColumns[roomIdx] + 5, labelColumns[roomIdx + 1]);
+            if (connector == '\0') {
+                std::cerr << "Map error: bad connector between rooms " << (roomIdx + 1)
+                          << " and " << (roomIdx + 2) << " on floor " << floorNumber << ".\n";
                 return false;
             }
-            horizontalConn[floorIndex][r] = conn;
+            horizontalConn[floorIndex][roomIdx] = connector;
         }
 
         // The right wall of the building is the first '|' after the last label.
-        int length = stringLength(line);
-        int rightBorder = length;
-        for (int col = labelCol[ROOMS_PER_FLOOR - 1] + 5; col < length; col++) {
-            if (line[col] == '|') {
-                rightBorder = col;
+        int lineLength = stringLength(line);
+        int rightWallColumn = lineLength;
+        for (int column = labelColumns[ROOMS_PER_FLOOR - 1] + 5; column < lineLength; column++) {
+            if (line[column] == '|') {
+                rightWallColumn = column;
                 break;
             }
         }
@@ -247,7 +247,7 @@ bool loadBuildingMap(const char* filename,
             std::cerr << "Map error: floor " << floorNumber << " has no item row.\n";
             return false;
         }
-        if (!readEntityRow(line, labelCol, rightBorder, floorIndex, roomEntities, entityCounts)) {
+        if (!readEntityRow(line, labelColumns, rightWallColumn, floorIndex, roomEntities, entityCounts)) {
             return false;
         }
     }
@@ -266,17 +266,17 @@ bool loadBuildingMap(const char* filename,
 
 // Splits "KEY: VALUE" in place. key and value point inside the line buffer.
 static bool splitKeyValue(char* line, char*& key, char*& value) {
-    int colon = -1;
-    for (int i = 0; line[i] != '\0'; i++) {
-        if (line[i] == ':') {
-            colon = i;
+    int colonIndex = -1;
+    for (int charIndex = 0; line[charIndex] != '\0'; charIndex++) {
+        if (line[charIndex] == ':') {
+            colonIndex = charIndex;
             break;
         }
     }
-    if (colon < 0) return false;
-    line[colon] = '\0';
+    if (colonIndex < 0) return false;
+    line[colonIndex] = '\0';
     key = line;
-    value = line + colon + 1;
+    value = line + colonIndex + 1;
     trimWhitespace(key);
     trimWhitespace(value);
     return true;
@@ -307,8 +307,8 @@ bool loadInitialState(const char* filename,
     score = INITIAL_SCORE;
     inventoryCount = 0;
     emergencyTripsLeft = 0;
-    for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++) inventory[i] = ENT_NONE;
-    for (int i = 0; i < NUM_OBJECTIVES; i++) objectives[i] = false;
+    for (int charIndex = 0; charIndex < MAX_INVENTORY_CAPACITY; charIndex++) inventory[charIndex] = ENT_NONE;
+    for (int charIndex = 0; charIndex < NUM_OBJECTIVES; charIndex++) objectives[charIndex] = false;
 
     if (filename == nullptr) return false;
     std::ifstream file(filename);
@@ -321,77 +321,77 @@ bool loadInitialState(const char* filename,
         if (!splitKeyValue(line, key, value)) continue; // blank or free-text line
         toLowerCase(value);
 
-        bool ok = true;
-        bool flag = false;
-        int number = 0;
+        bool lineIsValid = true;
+        bool yesNoValue = false;
+        int numberValue = 0;
         if (stringEquals(key, "INITIAL_ENERGY")) {
-            ok = parseInt(value, number) && number > 0;
-            if (ok) energy = clampInt(number, 0, MAX_ENERGY);
+            lineIsValid = parseInt(value, numberValue) && numberValue > 0;
+            if (lineIsValid) energy = clampInt(numberValue, 0, MAX_ENERGY);
         } else if (stringEquals(key, "INITIAL_TIME")) {
-            ok = parseInt(value, number) && number > 0;
-            if (ok) time = clampInt(number, 0, MAX_TIME);
+            lineIsValid = parseInt(value, numberValue) && numberValue > 0;
+            if (lineIsValid) time = clampInt(numberValue, 0, MAX_TIME);
         } else if (stringEquals(key, "INITIAL_SCORE")) {
-            ok = parseInt(value, number) && number >= 0;
-            if (ok) score = number;
+            lineIsValid = parseInt(value, numberValue) && numberValue >= 0;
+            if (lineIsValid) score = numberValue;
         } else if (stringEquals(key, "MAX_ENERGY")) {
-            ok = parseInt(value, number);
-            if (ok && number != MAX_ENERGY) {
+            lineIsValid = parseInt(value, numberValue);
+            if (lineIsValid && numberValue != MAX_ENERGY) {
                 std::cerr << "Note: MAX_ENERGY in the state file differs from config.h ("
                           << MAX_ENERGY << " is used).\n";
             }
         } else if (stringEquals(key, "MAX_TIME")) {
-            ok = parseInt(value, number);
-            if (ok && number != MAX_TIME) {
+            lineIsValid = parseInt(value, numberValue);
+            if (lineIsValid && numberValue != MAX_TIME) {
                 std::cerr << "Note: MAX_TIME in the state file differs from config.h ("
                           << MAX_TIME << " is used).\n";
             }
         } else if (stringEquals(key, "START_ROOM")) {
             if (!stringEquals(value, "player_selects")) {
-                ok = parseRoomLabel(value, playerFloor, playerRoom);
+                lineIsValid = parseRoomLabel(value, playerFloor, playerRoom);
             }
         } else if (stringEquals(key, "INITIAL_INVENTORY")) {
             if (!stringEquals(value, "none")) {
-                for (int i = 0; value[i] != '\0' && ok; i++) {
-                    if (value[i] == ' ' || value[i] == ',') continue;
-                    ok = isEntitySymbol(value[i]) &&
-                         addItem(inventory, inventoryCount, value[i]);
+                for (int charIndex = 0; value[charIndex] != '\0' && lineIsValid; charIndex++) {
+                    if (value[charIndex] == ' ' || value[charIndex] == ',') continue;
+                    lineIsValid = isEntitySymbol(value[charIndex]) &&
+                         addItem(inventory, inventoryCount, value[charIndex]);
                 }
             }
         } else if (stringEquals(key, "CLUES_COLLECTED")) {
             if (!stringEquals(value, "none")) {
-                for (int i = 0; value[i] != '\0' && ok; i++) {
-                    if (value[i] == ' ' || value[i] == ',') continue;
-                    if (value[i] == ENT_CLUE_4) objectives[OBJ_CLUE_4] = true;
-                    else if (value[i] == ENT_CLUE_2) objectives[OBJ_CLUE_2] = true;
-                    else if (value[i] == ENT_CLUE_7) objectives[OBJ_CLUE_7] = true;
-                    else ok = false;
+                for (int charIndex = 0; value[charIndex] != '\0' && lineIsValid; charIndex++) {
+                    if (value[charIndex] == ' ' || value[charIndex] == ',') continue;
+                    if (value[charIndex] == ENT_CLUE_4) objectives[OBJ_CLUE_4] = true;
+                    else if (value[charIndex] == ENT_CLUE_2) objectives[OBJ_CLUE_2] = true;
+                    else if (value[charIndex] == ENT_CLUE_7) objectives[OBJ_CLUE_7] = true;
+                    else lineIsValid = false;
                 }
             }
         } else if (stringEquals(key, "PASSENGER_RESCUED")) {
-            ok = parseYesNo(value, flag);
-            if (ok) objectives[OBJ_PASSENGER_RESCUED] = flag;
+            lineIsValid = parseYesNo(value, yesNoValue);
+            if (lineIsValid) objectives[OBJ_PASSENGER_RESCUED] = yesNoValue;
         } else if (stringEquals(key, "CAT_RESCUED")) {
-            ok = parseYesNo(value, flag);
-            if (ok) objectives[OBJ_CAT_SECURED] = flag;
+            lineIsValid = parseYesNo(value, yesNoValue);
+            if (lineIsValid) objectives[OBJ_CAT_SECURED] = yesNoValue;
         } else if (stringEquals(key, "CABINET_UNLOCKED")) {
-            ok = parseYesNo(value, flag);
-            if (ok) objectives[OBJ_CABINET_UNLOCKED] = flag;
+            lineIsValid = parseYesNo(value, yesNoValue);
+            if (lineIsValid) objectives[OBJ_CABINET_UNLOCKED] = yesNoValue;
         } else if (stringEquals(key, "TRAIN_KEY_COLLECTED")) {
-            ok = parseYesNo(value, flag);
-            if (ok) objectives[OBJ_TRAIN_KEY] = flag;
+            lineIsValid = parseYesNo(value, yesNoValue);
+            if (lineIsValid) objectives[OBJ_TRAIN_KEY] = yesNoValue;
         } else if (stringEquals(key, "FUSE_INSTALLED")) {
-            ok = parseYesNo(value, flag);
-            if (ok) objectives[OBJ_FUSE_INSTALLED] = flag;
+            lineIsValid = parseYesNo(value, yesNoValue);
+            if (lineIsValid) objectives[OBJ_FUSE_INSTALLED] = yesNoValue;
         } else if (stringEquals(key, "LIFT_PASS_COLLECTED")) {
-            ok = parseYesNo(value, flag);
-            if (ok) objectives[OBJ_LIFT_PASS] = flag;
+            lineIsValid = parseYesNo(value, yesNoValue);
+            if (lineIsValid) objectives[OBJ_LIFT_PASS] = yesNoValue;
         } else if (stringEquals(key, "TRAIN_PREPARED")) {
-            ok = parseYesNo(value, flag);
-            if (ok) objectives[OBJ_TRAIN_PREPARED] = flag;
+            lineIsValid = parseYesNo(value, yesNoValue);
+            if (lineIsValid) objectives[OBJ_TRAIN_PREPARED] = yesNoValue;
         }
         // GAME_STATUS, PLAYER_AT_TRAIN and unknown keys carry no state to load.
 
-        if (!ok) {
+        if (!lineIsValid) {
             std::cerr << "State file error: bad value for " << key << ".\n";
             return false;
         }
@@ -412,42 +412,42 @@ bool validateStartingRoom(int startFloor, int startRoom,
                           const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1]) {
     if (!isValidRoom(startFloor, startRoom)) return false;
 
-    bool reachable[NUM_FLOORS][ROOMS_PER_FLOOR] = { { false } };
-    reachable[startFloor - 1][startRoom - 1] = true;
-    bool haveKey = false;
-    bool haveLift2 = false;
-    bool changed = true;
+    bool isReachable[NUM_FLOORS][ROOMS_PER_FLOOR] = { { false } };
+    isReachable[startFloor - 1][startRoom - 1] = true;
+    bool keyRoomReached = false;
+    bool liftTwoUnlocked = false;
+    bool foundNewRoom = true;
 
-    while (changed) {
-        changed = false;
-        haveKey = reachable[masterKey_floor - 1][masterKey_room - 1];
-        haveLift2 = reachable[accessCard_floor - 1][accessCard_room - 1] ||
-                    (reachable[fuse_floor - 1][fuse_room - 1] &&
-                     reachable[controlPanel_floor - 1][controlPanel_room - 1]);
+    while (foundNewRoom) {
+        foundNewRoom = false;
+        keyRoomReached = isReachable[masterKey_floor - 1][masterKey_room - 1];
+        liftTwoUnlocked = isReachable[accessCard_floor - 1][accessCard_room - 1] ||
+                    (isReachable[fuse_floor - 1][fuse_room - 1] &&
+                     isReachable[controlPanel_floor - 1][controlPanel_room - 1]);
 
-        for (int fromF = 1; fromF <= NUM_FLOORS; fromF++) {
-            for (int fromR = 1; fromR <= ROOMS_PER_FLOOR; fromR++) {
-                if (!reachable[fromF - 1][fromR - 1]) continue;
-                for (int toF = 1; toF <= NUM_FLOORS; toF++) {
-                    for (int toR = 1; toR <= ROOMS_PER_FLOOR; toR++) {
-                        if (reachable[toF - 1][toR - 1]) continue;
+        for (int fromFloor = 1; fromFloor <= NUM_FLOORS; fromFloor++) {
+            for (int fromRoom = 1; fromRoom <= ROOMS_PER_FLOOR; fromRoom++) {
+                if (!isReachable[fromFloor - 1][fromRoom - 1]) continue;
+                for (int toFloor = 1; toFloor <= NUM_FLOORS; toFloor++) {
+                    for (int toRoom = 1; toRoom <= ROOMS_PER_FLOOR; toRoom++) {
+                        if (isReachable[toFloor - 1][toRoom - 1]) continue;
                         char connType = CONN_NONE;
-                        if (!isDirectlyConnected(fromF, fromR, toF, toR, horizontalConn, connType)) {
+                        if (!isDirectlyConnected(fromFloor, fromRoom, toFloor, toRoom, horizontalConn, connType)) {
                             continue;
                         }
-                        if (connType == CONN_LOCKED_DOOR && !haveKey) continue;
-                        if (connType == conn_liftTwo && !haveLift2) continue;
-                        reachable[toF - 1][toR - 1] = true;
-                        changed = true;
+                        if (connType == CONN_LOCKED_DOOR && !keyRoomReached) continue;
+                        if (connType == conn_liftTwo && !liftTwoUnlocked) continue;
+                        isReachable[toFloor - 1][toRoom - 1] = true;
+                        foundNewRoom = true;
                     }
                 }
             }
         }
     }
 
-    for (int f = 0; f < NUM_FLOORS; f++) {
-        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
-            if (!reachable[f][r]) return false;
+    for (int floorIdx = 0; floorIdx < NUM_FLOORS; floorIdx++) {
+        for (int roomIdx = 0; roomIdx < ROOMS_PER_FLOOR; roomIdx++) {
+            if (!isReachable[floorIdx][roomIdx]) return false;
         }
     }
     return true;
