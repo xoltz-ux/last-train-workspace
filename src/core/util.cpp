@@ -1,6 +1,8 @@
 #include "util.h"
 #include <iostream>
 
+using namespace std;
+
 // Primitive helper utilities, clamping, and screen control
 
 static bool isSpaceChar(char character) {
@@ -72,39 +74,31 @@ void appendString(char* dest, const char* src, int destSize) {
 }
 
 // Adds a whole number, written in decimal, to the end of dest.
+// The digits are written from the END of numberText backwards
+// (the last digit first), so they never need to be reversed.
 void appendInt(char* dest, int value, int destSize) {
-    char reversedDigits[12];
-    int digitCount = 0;
+    char numberText[13];          // up to 10 digits, a minus sign and '\0'
+    int pos = 12;
+    numberText[pos] = '\0';
     bool isNegative = value < 0;
-    int valueLeft = isNegative ? -value : value;
-    if (valueLeft == 0) {
-        reversedDigits[digitCount] = '0';
-        digitCount++;
-    }
-    while (valueLeft > 0 && digitCount < 11) {
-        reversedDigits[digitCount] = static_cast<char>('0' + valueLeft % 10);
-        digitCount++;
-        valueLeft /= 10;
-    }
-    char numberText[13];
-    int textIndex = 0;
+    if (isNegative) value = -value;
+    do {                          // do-while, so the value 0 still writes "0"
+        pos--;
+        numberText[pos] = (char)('0' + value % 10);
+        value = value / 10;
+    } while (value > 0);
     if (isNegative) {
-        numberText[textIndex] = '-';
-        textIndex++;
+        pos--;
+        numberText[pos] = '-';
     }
-    for (int digitIndex = digitCount - 1; digitIndex >= 0; digitIndex--) {
-        numberText[textIndex] = reversedDigits[digitIndex];
-        textIndex++;
-    }
-    numberText[textIndex] = '\0';
-    appendString(dest, numberText, destSize);
+    appendString(dest, &numberText[pos], destSize);   // text starts at pos
 }
 
 void toLowerCase(char* str) {
     if (str == nullptr) return;
     for (int charIndex = 0; str[charIndex] != '\0'; charIndex++) {
         if (str[charIndex] >= 'A' && str[charIndex] <= 'Z') {
-            str[charIndex] = static_cast<char>(str[charIndex] - 'A' + 'a');
+            str[charIndex] = (char)(str[charIndex] - 'A' + 'a');
         }
     }
 }
@@ -128,7 +122,8 @@ bool parseInt(const char* text, int& outValue) {
         digitCount++;
         charIndex++;
     }
-    outValue = isNegative ? -parsedValue : parsedValue;
+    if (isNegative) outValue = -parsedValue;
+    else outValue = parsedValue;
     return true;
 }
 
@@ -160,7 +155,7 @@ bool parseRoomLabel(const char* text, int& outFloor, int& outRoom) {
 
 // Reads one line. Returns false only when there is nothing left to read.
 // Over-long lines are cut to fit and the rest of that line is thrown away.
-bool readLine(std::istream& in, char* buffer, int bufferSize) {
+bool readLine(istream& in, char* buffer, int bufferSize) {
     if (buffer == nullptr || bufferSize <= 1) return false;
     buffer[0] = '\0';
     in.getline(buffer, bufferSize);
@@ -180,11 +175,13 @@ bool readLine(std::istream& in, char* buffer, int bufferSize) {
 }
 
 void printHeader(const char* title) {
-    std::cout << "\n==============================================================\n";
-    std::cout << " " << (title != nullptr ? title : "") << "\n";
-    std::cout << "==============================================================\n";
+    cout << "\n==============================================================\n";
+    cout << " ";
+    if (title != nullptr) cout << title;
+    cout << "\n";
+    cout << "==============================================================\n";
 }
 
 void clearScreen() {
-    std::cout << "\033[2J\033[H";
+    cout << "\033[2J\033[H";
 }

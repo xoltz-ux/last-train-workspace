@@ -4,6 +4,8 @@
 #include <fstream>
 #include <iostream>
 
+using namespace std;
+
 // Modular implementation using primitive arrays for map parsing and verification
 
 static bool isDigitChar(char c) {
@@ -167,7 +169,7 @@ static bool readEntityRow(const char* line, const int labelColumns[ROOMS_PER_FLO
         if (itemSymbol == ' ' || itemSymbol == '\t' || itemSymbol == '|') continue;
 
         if (!isEntitySymbol(itemSymbol)) {
-            std::cerr << "Map error: unknown symbol '" << itemSymbol << "' on floor "
+            cerr << "Map error: unknown symbol '" << itemSymbol << "' on floor "
                       << (floorIndex + 1) << ".\n";
             return false;
         }
@@ -176,11 +178,12 @@ static bool readEntityRow(const char* line, const int labelColumns[ROOMS_PER_FLO
         for (int labelIdx = 1; labelIdx < ROOMS_PER_FLOOR; labelIdx++) {
             if (column > labelColumns[labelIdx] - 2) roomIndex = labelIdx;
         }
-        int copiesToAdd = (itemSymbol == ENT_ENERGY_PACK) ? energyPack_count : 1;
+        int copiesToAdd = 1;
+        if (itemSymbol == ENT_ENERGY_PACK) copiesToAdd = energyPack_count;
         for (int copyIdx = 0; copyIdx < copiesToAdd; copyIdx++) {
             int itemsInRoom = entityCounts[floorIndex][roomIndex];
             if (itemsInRoom >= MAX_ENTITIES_PER_ROOM) {
-                std::cerr << "Map error: too many items in one room on floor "
+                cerr << "Map error: too many items in one room on floor "
                           << (floorIndex + 1) << ".\n";
                 return false;
             }
@@ -203,7 +206,7 @@ bool loadBuildingMap(const char* filename,
         }
     }
     if (filename == nullptr) return false;
-    std::ifstream file(filename);
+    ifstream file(filename);
     if (!file.is_open()) return false;
 
     bool floorSeen[NUM_FLOORS] = { false };
@@ -217,7 +220,7 @@ bool loadBuildingMap(const char* filename,
 
         int floorIndex = floorNumber - 1;
         if (floorSeen[floorIndex]) {
-            std::cerr << "Map error: floor " << floorNumber << " appears twice.\n";
+            cerr << "Map error: floor " << floorNumber << " appears twice.\n";
             return false;
         }
         floorSeen[floorIndex] = true;
@@ -226,7 +229,7 @@ bool loadBuildingMap(const char* filename,
         for (int roomIdx = 0; roomIdx < ROOMS_PER_FLOOR - 1; roomIdx++) {
             char connector = readConnector(line, labelColumns[roomIdx] + 5, labelColumns[roomIdx + 1]);
             if (connector == '\0') {
-                std::cerr << "Map error: bad connector between rooms " << (roomIdx + 1)
+                cerr << "Map error: bad connector between rooms " << (roomIdx + 1)
                           << " and " << (roomIdx + 2) << " on floor " << floorNumber << ".\n";
                 return false;
             }
@@ -244,7 +247,7 @@ bool loadBuildingMap(const char* filename,
         }
 
         if (!readLine(file, line, MAX_LINE_LEN)) {
-            std::cerr << "Map error: floor " << floorNumber << " has no item row.\n";
+            cerr << "Map error: floor " << floorNumber << " has no item row.\n";
             return false;
         }
         if (!readEntityRow(line, labelColumns, rightWallColumn, floorIndex, roomEntities, entityCounts)) {
@@ -253,7 +256,7 @@ bool loadBuildingMap(const char* filename,
     }
 
     if (floorsParsed != NUM_FLOORS) {
-        std::cerr << "Map error: expected " << NUM_FLOORS << " floors, found "
+        cerr << "Map error: expected " << NUM_FLOORS << " floors, found "
                   << floorsParsed << ".\n";
         return false;
     }
@@ -311,7 +314,7 @@ bool loadInitialState(const char* filename,
     for (int charIndex = 0; charIndex < NUM_OBJECTIVES; charIndex++) objectives[charIndex] = false;
 
     if (filename == nullptr) return false;
-    std::ifstream file(filename);
+    ifstream file(filename);
     if (!file.is_open()) return false;
 
     char line[MAX_LINE_LEN];
@@ -336,13 +339,13 @@ bool loadInitialState(const char* filename,
         } else if (stringEquals(key, "MAX_ENERGY")) {
             lineIsValid = parseInt(value, numberValue);
             if (lineIsValid && numberValue != MAX_ENERGY) {
-                std::cerr << "Note: MAX_ENERGY in the state file differs from config.h ("
+                cerr << "Note: MAX_ENERGY in the state file differs from config.h ("
                           << MAX_ENERGY << " is used).\n";
             }
         } else if (stringEquals(key, "MAX_TIME")) {
             lineIsValid = parseInt(value, numberValue);
             if (lineIsValid && numberValue != MAX_TIME) {
-                std::cerr << "Note: MAX_TIME in the state file differs from config.h ("
+                cerr << "Note: MAX_TIME in the state file differs from config.h ("
                           << MAX_TIME << " is used).\n";
             }
         } else if (stringEquals(key, "START_ROOM")) {
@@ -392,7 +395,7 @@ bool loadInitialState(const char* filename,
         // GAME_STATUS, PLAYER_AT_TRAIN and unknown keys carry no state to load.
 
         if (!lineIsValid) {
-            std::cerr << "State file error: bad value for " << key << ".\n";
+            cerr << "State file error: bad value for " << key << ".\n";
             return false;
         }
     }

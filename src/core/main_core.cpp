@@ -4,6 +4,8 @@
 #include "viewer_iface.h"
 #include <iostream>
 
+using namespace std;
+
 int main() {
     // Player State Primitives
     int playerFloor = 1;
@@ -28,19 +30,19 @@ int main() {
     const char* initStateFile = "data/initial-state.txt";
 
     if (!loadBuildingMap(mapFile, horizontalConn, roomEntities, entityCounts)) {
-        std::cerr << "Error: Could not load " << mapFile << "\n";
+        cerr << "Error: Could not load " << mapFile << "\n";
         return 1;
     }
 
     if (!loadInitialState(initStateFile, playerFloor, playerRoom, energy, time, score,
                           inventory, inventoryCount, objectives, emergencyTripsLeft)) {
-        std::cerr << "Error: Could not load " << initStateFile << "\n";
+        cerr << "Error: Could not load " << initStateFile << "\n";
         return 1;
     }
 
-    std::cout << "===========================================\n";
-    std::cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
-    std::cout << "===========================================\n";
+    cout << "===========================================\n";
+    cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
+    cout << "===========================================\n";
 
     runSimulation(playerFloor, playerRoom, energy, time, score,
                   inventory, inventoryCount, objectives, emergencyTripsLeft,

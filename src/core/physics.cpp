@@ -44,7 +44,8 @@ bool isDirectlyConnected(int fromF, int fromR, int toF, int toR,
     if (fromF == toF) {
         int roomGap = fromR - toR;
         if (roomGap != 1 && roomGap != -1) return false;
-        int leftmostRoom = (fromR < toR) ? fromR : toR;
+        int leftmostRoom = toR;
+        if (fromR < toR) leftmostRoom = fromR;
         char connector = horizontalConn[fromF - 1][leftmostRoom - 1];
         if (connector == CONN_DOOR || connector == CONN_WINDOW || connector == CONN_LOCKED_DOOR) {
             outConnType = connector;

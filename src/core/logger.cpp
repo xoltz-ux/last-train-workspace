@@ -4,6 +4,8 @@
 #include <fstream>
 #include <iostream>
 
+using namespace std;
+
 // File persistence for savegame.txt and game_summary.txt using primitive variables
 
 static const char* const saveFile_header = "LAST_TRAIN_SAVE";
@@ -34,7 +36,7 @@ bool saveGameStateToFile(const char* filename,
     if (!isValidRoom(playerFloor, playerRoom)) return false;
     if (inventoryCount < 0 || inventoryCount > MAX_INVENTORY_CAPACITY) return false;
 
-    std::ofstream file(filename);
+    ofstream file(filename);
     if (!file.is_open()) return false;
 
     file << saveFile_header << ' ' << saveFile_version << '\n';
@@ -49,7 +51,10 @@ bool saveGameStateToFile(const char* filename,
     file << '\n';
 
     file << "OBJECTIVES";
-    for (int i = 0; i < NUM_OBJECTIVES; i++) file << ' ' << (objectives[i] ? 1 : 0);
+    for (int i = 0; i < NUM_OBJECTIVES; i++) {
+        if (objectives[i]) file << " 1";
+        else file << " 0";
+    }
     file << '\n';
 
     for (int floorIdx = 0; floorIdx < NUM_FLOORS; floorIdx++) {
@@ -64,14 +69,14 @@ bool saveGameStateToFile(const char* filename,
 }
 
 // Reads the next word and checks that it is the expected record name.
-static bool expectWord(std::ifstream& file, const char* expected) {
+static bool expectWord(ifstream& file, const char* expected) {
     char foundWord[MAX_NAME_LEN];
     file.width(MAX_NAME_LEN);
     file >> foundWord;
     return !file.fail() && stringEquals(foundWord, expected);
 }
 
-static bool readIntInRange(std::ifstream& file, int minValue, int maxValue, int& outValue) {
+static bool readIntInRange(ifstream& file, int minValue, int maxValue, int& outValue) {
     int readValue = 0;
     file >> readValue;
     if (file.fail() || readValue < minValue || readValue > maxValue) return false;
@@ -90,7 +95,7 @@ bool loadGameStateFromFile(const char* filename,
                            char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                            int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]) {
     if (filename == nullptr) return false;
-    std::ifstream file(filename);
+    ifstream file(filename);
     if (!file.is_open()) return false;
 
     int fileVersion = 0;
@@ -178,9 +183,9 @@ void writeGameSummaryReport(const char* filename,
                             int score, int remainingEnergy, int remainingTime,
                             const bool objectives[NUM_OBJECTIVES], bool victory) {
     if (filename == nullptr) return;
-    std::ofstream file(filename);
+    ofstream file(filename);
     if (!file.is_open()) {
-        std::cerr << "Error: could not write " << filename
+        cerr << "Error: could not write " << filename
                   << " (does the out/ folder exist?).\n";
         return;
     }
@@ -208,7 +213,9 @@ void writeGameSummaryReport(const char* filename,
         if (i == OBJ_MISSION_FAILED) continue;
         objectivesListed++;
         if (objectives[i]) objectivesDone++;
-        file << (objectives[i] ? "[X] " : "[ ] ") << getObjectiveName(i);
+        if (objectives[i]) file << "[X] ";
+        else file << "[ ] ";
+        file << getObjectiveName(i);
         if (getObjectivePoints(i) > 0) file << " (+" << getObjectivePoints(i) << ")";
         file << "\n";
     }
@@ -226,7 +233,8 @@ bool appendAuditEntry(char**& entries, int& count, int& capacity, const char* te
     if (text == nullptr || count < 0 || capacity < 0) return false;
 
     if (count >= capacity) {
-        int newCapacity = (capacity == 0) ? 16 : capacity * 2;
+        int newCapacity = capacity * 2;   // double the space each time it fills up
+        if (capacity == 0) newCapacity = 16;
         char** largerArray = new char*[newCapacity];
         for (int i = 0; i < count; i++) largerArray[i] = entries[i];
         for (int i = count; i < newCapacity; i++) largerArray[i] = nullptr;
@@ -259,7 +267,7 @@ void freeAuditLog(char**& entries, int& count, int& capacity) {
 // Adds the audit lines to the end of the summary report.
 bool appendSessionAudit(const char* filename, const char* const* entries, int count) {
     if (filename == nullptr) return false;
-    std::ofstream file(filename, std::ios::app);
+    ofstream file(filename, ios::app);
     if (!file.is_open()) return false;
 
     file << "\nSESSION AUDIT (commands entered this session: " << count << ")\n";
