@@ -1,0 +1,46 @@
+THE LAST TRAIN - asset credits
+==============================
+
+All files in this folder were cut, packed or converted from the packs below
+(tools: the project's build_assets.py). Check each pack's own licence before
+reusing the files outside this project.
+
+sprites/knight.png (the player)
+    "2D SL Knight v1.0" (idle, run, hurt, death, climb, jump; cropped to 72x56
+    frames). Licence: free for personal and commercial use; credit not required;
+    may not be resold or used in a logo.
+
+sprites/player.png (the passenger)
+    "Tiny RPG Character Asset Pack 01 v2.0 - Free Soldier & Orc" (Soldier: idle,
+    walk, hurt, death).
+
+sprites/cat.png
+    "Retro Cats Free" (first idle cat, 4 frames).
+
+sprites/elevator.png
+    "Pixel Elevator Asset Pack (Animated Elevator Set)" by Motionkontor.
+    Free for private and commercial use; resale/redistribution as assets not allowed.
+
+sprites/train.png
+    "TrainAssets" (bullet_train.png), green key colour removed and recoloured.
+
+sprites/icons.png
+    "Free - Raven Fantasy Icons" (17 icons picked from the 32x32 sheet).
+    The clock and padlock icons were drawn for this project.
+
+tiles/interior.png
+    "Pixel Lands - Interiors Demo v1.0" by Trislin (trislin.itch.io).
+    Free for commercial and non-commercial projects; do not redistribute or
+    resell the assets on their own.
+
+backgrounds/sky_night.png, backgrounds/sky_title.png
+    "Free Sky Backgrounds" (Painterly Sky BGs 165 and 161), scaled to 1280x720.
+
+sounds/*.wav
+    "400 Sounds Pack", converted to mono 22 kHz WAV.
+
+fonts/PixelifySans-Medium.ttf, fonts/Silkscreen-Regular.ttf
+    SIL Open Font License 1.1 (licence texts in fonts/).
+
+music/theme.ogg
+    Original 8-bit loop made for this project.

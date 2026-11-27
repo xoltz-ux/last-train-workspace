@@ -4,3 +4,5 @@ last_train.exe
 .DS_Store
 run*.txt
 summary*.txt
+last_train_gui
+last_train_gui.exe
