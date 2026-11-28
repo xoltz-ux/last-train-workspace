@@ -30,4 +30,7 @@ bool appendAuditEntry(char**& entries, int& count, int& capacity, const char* te
 void freeAuditLog(char**& entries, int& count, int& capacity);
 bool appendSessionAudit(const char* filename, const char* const* entries, int count);
 
+// True when the save file holds a game that has already been won or lost
+bool isSavedGameFinished(const char* filename);
+
 #endif // LOGGER_H

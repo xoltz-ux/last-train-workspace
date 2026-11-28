@@ -39,6 +39,8 @@ int main() {
         cerr << "Error: Could not load " << initStateFile << "\n";
         return 1;
     }
+    syncStartStateWithMap(inventory, inventoryCount, objectives, emergencyTripsLeft,
+                          roomEntities, entityCounts);
 
     cout << "===========================================\n";
     cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";

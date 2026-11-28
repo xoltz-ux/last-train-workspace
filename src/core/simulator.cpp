@@ -551,16 +551,15 @@ static bool runStartMenu(int& playerFloor, int& playerRoom,
             return false;
         }
         if (stringEquals(line, "resume") || stringEquals(line, "load") || stringEquals(line, "2")) {
+            if (isSavedGameFinished(saveFile_path)) {
+                cout << "That saved game has already finished. Choose 'new' to play again.\n";
+                continue;
+            }
             if (!loadGameStateFromFile(saveFile_path, playerFloor, playerRoom, energy, time, score,
                                        inventory, inventoryCount, objectives, emergencyTripsLeft,
                                        roomEntities, entityCounts)) {
                 cout << "No usable save file was found at " << saveFile_path << ".\n";
                 continue;
-            }
-            if (checkEndConditions(energy, time, objectives)) {
-                cout << "That saved game has already finished. Please restart the program "
-                          << "and choose 'new'.\n";
-                return false;
             }
             cout << "Saved game loaded.\n";
             return true;
@@ -722,7 +721,10 @@ int processCommand(const char* commandLine,
             result = cmdResult_rejected;
         }
     } else if (stringEquals(verb, "load") || stringEquals(verb, "resume")) {
-        if (loadGameStateFromFile(saveFile_path, playerFloor, playerRoom, energy, time, score,
+        if (isSavedGameFinished(saveFile_path)) {
+            cout << "That saved game has already finished. Nothing was changed.\n";
+            result = cmdResult_rejected;
+        } else if (loadGameStateFromFile(saveFile_path, playerFloor, playerRoom, energy, time, score,
                                   inventory, inventoryCount, objectives, emergencyTripsLeft,
                                   roomEntities, entityCounts)) {
             cout << "Saved game loaded.\n";

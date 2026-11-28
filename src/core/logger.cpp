@@ -278,3 +278,21 @@ bool appendSessionAudit(const char* filename, const char* const* entries, int co
     }
     return file.good();
 }
+
+// True when the save file holds a game that has already ended. It is read
+// into local variables only, so the game in progress is never changed.
+bool isSavedGameFinished(const char* filename) {
+    int savedFloor = 0, savedRoom = 0, savedEnergy = 0, savedTime = 0, savedScore = 0;
+    int savedCount = 0, savedTrips = 0;
+    char savedInventory[MAX_INVENTORY_CAPACITY];
+    bool savedObjectives[NUM_OBJECTIVES];
+    char savedEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM];
+    int savedCounts[NUM_FLOORS][ROOMS_PER_FLOOR];
+    if (!loadGameStateFromFile(filename, savedFloor, savedRoom, savedEnergy, savedTime, savedScore,
+                               savedInventory, savedCount, savedObjectives, savedTrips,
+                               savedEntities, savedCounts)) {
+        return false;
+    }
+    return savedEnergy <= 0 || savedTime <= 0 ||
+           savedObjectives[OBJ_MISSION_WON] || savedObjectives[OBJ_MISSION_FAILED];
+}

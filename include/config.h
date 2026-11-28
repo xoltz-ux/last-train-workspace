@@ -6,9 +6,9 @@ const int NUM_FLOORS = 5;
 const int ROOMS_PER_FLOOR = 4;
 const int TOTAL_ROOMS = 20;
 
-//  Resource Pools
-
-//  0..100, and a full victory needs about 78 Time, so Time starts at 100.
+//  Resource Pools: Energy and Time are clamped to 0..100 (brief, section 4).
+//  From F1-R1 even the shortest full victory spends 87 Time, so Time starts
+//  at 100 instead of the brief's 50.
 
 // The starting values are read from data/initial-state.txt at run time;
 // these constants are the caps and the fall-back defaults.

@@ -20,6 +20,12 @@ bool validateStartingRoom(int startFloor, int startRoom,
 
 const char* getEntityName(char entitySymbol);
 
+// Makes the map agree with an edited, non-empty start state
+void syncStartStateWithMap(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
+                           bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
+                           char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                           int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]);
+
 // Lookup helpers shared by the viewer and the logger
 bool isEntitySymbol(char symbol);
 const char* getRoomName(int floor, int room);

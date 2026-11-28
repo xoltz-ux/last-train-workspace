@@ -142,8 +142,11 @@ bool parseRoomLabel(const char* text, int& outFloor, int& outRoom) {
             if (digitCount >= 2) return false;
             digitsRead[digitCount] = character - '0';
             digitCount++;
-        } else if (character != 'F' && character != 'f' && character != 'R' && character != 'r' &&
-                   character != '-' && character != ' ' && character != '\t') {
+        } else if (character == 'F' || character == 'f') {
+            if (digitCount != 0) return false;      // F comes before the floor digit
+        } else if (character == 'R' || character == 'r') {
+            if (digitCount != 1) return false;      // R comes before the room digit
+        } else if (character != '-' && character != ' ' && character != '\t') {
             return false;
         }
     }
