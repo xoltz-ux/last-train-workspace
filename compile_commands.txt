@@ -1,0 +1,5 @@
+For the console version:
+g++ -std=c++17 -Wall -Wextra -Iinclude src/core/*.cpp -o last_train
+
+For the GUI version:
+g++ -std=c++17 -Wall -Wextra -Iinclude -Isrc/gui src/core/level.cpp src/core/logger.cpp src/core/physics.cpp src/core/simulator.cpp src/core/switches.cpp src/core/util.cpp src/core/viewer_iface_core.cpp src/gui/*.cpp -o last_train_gui -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-system
