@@ -4,6 +4,9 @@
 
 // Movement validation and resource adjustments without structures
 
+// ===========================================================================
+//  OUR CODE STARTS HERE
+
 // Staircases: { lowerFloor, lowerRoom, upperFloor, upperRoom }
 static const int stair_count = 3;
 static const int stair_table[stair_count][4] = {

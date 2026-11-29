@@ -8,6 +8,9 @@ using namespace std;
 
 // Modular implementation using primitive arrays for map parsing and verification
 
+// ===========================================================================
+//  OUR CODE STARTS HERE
+
 static bool isDigitChar(char c) {
     return c >= '0' && c <= '9';
 }

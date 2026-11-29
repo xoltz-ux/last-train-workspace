@@ -8,6 +8,9 @@ using namespace std;
 
 // File persistence for savegame.txt and game_summary.txt using primitive variables
 
+// ===========================================================================
+//  OUR CODE STARTS HERE
+
 static const char* const saveFile_header = "LAST_TRAIN_SAVE";
 static const int saveFile_version = 1;
 

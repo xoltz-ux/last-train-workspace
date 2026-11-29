@@ -9,6 +9,9 @@ using namespace std;
 
 // Terminal UI and dashboard rendering using primitive parameters
 
+// ===========================================================================
+//  OUR CODE STARTS HERE
+
 static const int meterBar_width = 20;
 
 // Draws a text meter such as [##########----------] 50/100

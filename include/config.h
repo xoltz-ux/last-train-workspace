@@ -13,9 +13,9 @@ const int TOTAL_ROOMS = 20;
 // The starting values are read from data/initial-state.txt at run time;
 // these constants are the caps and the fall-back defaults.
 const int MAX_ENERGY = 100;
-const int MAX_TIME = 100;
+const int MAX_TIME = 100;               // changed by us: the skeleton had 50
 const int INITIAL_ENERGY = 100;
-const int INITIAL_TIME = 100;
+const int INITIAL_TIME = 100;           // changed by us: the skeleton had 50
 const int INITIAL_SCORE = 0;
 
 // --- Inventory & Array Capacities ---
@@ -23,7 +23,7 @@ const int MAX_INVENTORY_CAPACITY = 10;
 const int MAX_ENTITIES_PER_ROOM = 5;
 const int MAX_NAME_LEN = 32;
 const int MAX_LINE_LEN = 256;
-const int auditLine_maxLen = 400;
+const int auditLine_maxLen = 400;       // added by us
 
 // --- Resource Action Costs ---
 const int COST_MOVE_ORDINARY_ENERGY = -2;
@@ -60,6 +60,11 @@ const int SCORE_INSTALL_FUSE        = 20;
 const int SCORE_LIFT_PASS           = 20;
 const int SCORE_PREPARE_TRAIN       = 100;
 const int SCORE_MISSION_VICTORY     = 100;
+
+// ===========================================================================
+//  ADDED BY US: everything below this line is not in the skeleton.
+//  The declarations above it are the skeleton's originals.
+// ===========================================================================
 const int score_max                 = 520;
 
 // --- Puzzle Rules (from the project brief) ---

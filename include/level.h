@@ -20,6 +20,10 @@ bool validateStartingRoom(int startFloor, int startRoom,
 
 const char* getEntityName(char entitySymbol);
 
+// ===========================================================================
+//  ADDED BY US: everything below this line is not in the skeleton.
+//  The declarations above it are the skeleton's originals.
+// ===========================================================================
 // Makes the map agree with an edited, non-empty start state
 void syncStartStateWithMap(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
                            bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,

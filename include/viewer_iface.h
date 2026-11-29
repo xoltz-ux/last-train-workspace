@@ -15,6 +15,10 @@ void renderRoomDetails(int floor, int room,
 void renderAsciiBuilding(int playerFloor, int playerRoom);
 void renderObjectivesChecklist(const bool objectives[NUM_OBJECTIVES]);
 
+// ===========================================================================
+//  ADDED BY US: everything below this line is not in the skeleton.
+//  The declarations above it are the skeleton's originals.
+// ===========================================================================
 // Live views built from the current game arrays
 void renderLiveBuilding(int playerFloor, int playerRoom,
                         const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],

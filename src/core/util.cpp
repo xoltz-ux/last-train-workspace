@@ -5,6 +5,9 @@ using namespace std;
 
 // Primitive helper utilities, clamping, and screen control
 
+// ===========================================================================
+//  OUR CODE STARTS HERE
+
 static bool isSpaceChar(char character) {
     return character == ' ' || character == '\t' || character == '\r' || character == '\n';
 }
