@@ -26,7 +26,8 @@ sprites/train.png
 
 sprites/icons.png
     "Free - Raven Fantasy Icons" (17 icons picked from the 32x32 sheet).
-    The clock and padlock icons were drawn for this project.
+    The clock and padlock icons, and the Lift Pass, Medical Kit, Emergency
+    Access Card and Cat Carrier icons, were drawn for this project.
 
 tiles/interior.png
     "Pixel Lands - Interiors Demo v1.0" by Trislin (trislin.itch.io).
