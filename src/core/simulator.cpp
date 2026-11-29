@@ -179,7 +179,8 @@ bool handleMoveCommand(int targetFloor, int targetRoom,
     } else if (connType == conn_liftOne || connType == conn_liftTwo) {
         deltaEnergy = COST_MOVE_LIFT_ENERGY;
         deltaTime = COST_MOVE_LIFT_TIME;
-        if (connType == conn_liftOne) moveDescription = "ride Lift 1";
+        if (connType == conn_liftOne && targetFloor == currentFloor) moveDescription = "walk through Lift 1";
+        else if (connType == conn_liftOne) moveDescription = "ride Lift 1";
         else moveDescription = "ride Lift 2";
     } else if (connType == conn_stairs) {
         moveDescription = "take the stairs";

@@ -45,9 +45,7 @@ bool handleUnlockCabinetCommand(const char* code, int currentFloor, int currentR
 bool checkEndConditions(int energy, int time, const bool objectives[NUM_OBJECTIVES]);
 
 // ===========================================================================
-//  ADDED BY US: everything below this line is not in the skeleton.
-//  The declarations above it are the skeleton's originals.
-// ===========================================================================
+//  ADDED BY US
 // --- Shared by the console loop and the optional graphical front end ---
 
 // Result of one typed command

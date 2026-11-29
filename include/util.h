@@ -12,9 +12,7 @@ void printHeader(const char* title);
 void clearScreen();
 
 // ===========================================================================
-//  ADDED BY US: everything below this line is not in the skeleton.
-//  The declarations above it are the skeleton's originals.
-// ===========================================================================
+//  ADDED BY US
 // Extra C-string helpers (hand-written, no <cstring> / std::string)
 int stringLength(const char* str);
 void copyString(char* dest, const char* src, int destSize);

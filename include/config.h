@@ -62,9 +62,7 @@ const int SCORE_PREPARE_TRAIN       = 100;
 const int SCORE_MISSION_VICTORY     = 100;
 
 // ===========================================================================
-//  ADDED BY US: everything below this line is not in the skeleton.
-//  The declarations above it are the skeleton's originals.
-// ===========================================================================
+//  ADDED BY US
 const int score_max                 = 520;
 
 // --- Puzzle Rules (from the project brief) ---

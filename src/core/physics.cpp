@@ -43,7 +43,8 @@ bool isDirectlyConnected(int fromF, int fromR, int toF, int toR,
     if (!isValidRoom(fromF, fromR) || !isValidRoom(toF, toR)) return false;
     if (fromF == toF && fromR == toR) return false;
 
-    // Same floor: only neighbouring rooms joined by a door, window or locked door.
+    // Same floor: only neighbouring rooms joined by a door, window or locked door,
+    // or R2 and R3 on floors 1 and 2, which both open onto Lift 1.
     if (fromF == toF) {
         int roomGap = fromR - toR;
         if (roomGap != 1 && roomGap != -1) return false;
@@ -52,6 +53,10 @@ bool isDirectlyConnected(int fromF, int fromR, int toF, int toR,
         char connector = horizontalConn[fromF - 1][leftmostRoom - 1];
         if (connector == CONN_DOOR || connector == CONN_WINDOW || connector == CONN_LOCKED_DOOR) {
             outConnType = connector;
+            return true;
+        }
+        if (connector == conn_liftOne) {     // step through Lift 1 to the other side
+            outConnType = conn_liftOne;
             return true;
         }
         return false;

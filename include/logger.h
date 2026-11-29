@@ -25,9 +25,7 @@ void writeGameSummaryReport(const char* filename,
                             const bool objectives[NUM_OBJECTIVES], bool victory);
 
 // ===========================================================================
-//  ADDED BY US: everything below this line is not in the skeleton.
-//  The declarations above it are the skeleton's originals.
-// ===========================================================================
+//  ADDED BY US
 // Session audit: a dynamically allocated, growing list of text lines.
 // entries is an array of pointers; each pointer owns one heap-allocated line.
 bool appendAuditEntry(char**& entries, int& count, int& capacity, const char* text);

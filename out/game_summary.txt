@@ -1,9 +1,9 @@
 THE LAST TRAIN - FINAL SESSION REPORT
 =====================================
-Result: DEFEAT (Energy ran out)
-Final Score: 280 / 520
-Remaining Energy: 0 / 100
-Remaining Time: 14 / 100
+Result: VICTORY
+Final Score: 520 / 520
+Remaining Energy: 28 / 100
+Remaining Time: 37 / 100
 
 OBJECTIVE CHECKLIST
 -------------------
@@ -11,8 +11,8 @@ OBJECTIVE CHECKLIST
 [X] Clue digit 4 found (+10)
 [X] Clue digit 2 found (+10)
 [X] Clue digit 7 found (+10)
-[ ] Cabinet unlocked (+30)
-[ ] Train Key acquired (+10)
+[X] Cabinet unlocked (+30)
+[X] Train Key acquired (+10)
 [X] Fuse collected
 [X] Fuse installed at Control Panel (+20)
 [X] Lift Pass collected (+20)
@@ -20,119 +20,85 @@ OBJECTIVE CHECKLIST
 [X] Passenger rescued (+100)
 [X] Cat Carrier collected
 [X] Cat secured (+100)
-[ ] Train prepared (+100)
-[ ] Full mission victory (+100)
-Objectives completed: 11 / 15
+[X] Train prepared (+100)
+[X] Full mission victory (+100)
+Objectives completed: 15 / 15
 
-SESSION AUDIT (commands entered this session: 109)
+SESSION AUDIT (commands entered this session: 75)
 -----------------------------------------------
 No. | Command | Result | Room | Energy Time Score
-1 | collect < | OK | F1-R2 | E=99 T=99 S=10
-2 | move F1-R3 | REJECTED | F1-R2 | E=99 T=99 S=10
-3 | move F1-R3 | REJECTED | F1-R2 | E=99 T=99 S=10
-4 | move F2-R2 | OK | F2-R2 | E=95 T=96 S=10
-5 | move F2-R3 | REJECTED | F2-R2 | E=95 T=96 S=10
-6 | move F2-R1 | OK | F2-R1 | E=93 T=95 S=10
-7 | move F3-R1 | OK | F3-R1 | E=91 T=94 S=10
-8 | move F3-R2 | OK | F3-R2 | E=89 T=93 S=10
-9 | inspect | OK | F3-R2 | E=88 T=92 S=20
-10 | move F3-R3 | OK | F3-R3 | E=85 T=90 S=20
-11 | use @ | REJECTED | F3-R3 | E=85 T=90 S=20
-12 | move F3-R4 | OK | F3-R4 | E=83 T=89 S=20
-13 | collect ( | OK | F3-R4 | E=82 T=88 S=40
-14 | use * | REJECTED | F3-R4 | E=82 T=88 S=40
-15 | use * | REJECTED | F3-R4 | E=82 T=88 S=40
-16 | use * | REJECTED | F3-R4 | E=82 T=88 S=40
-17 | move F3-R3 | OK | F3-R3 | E=80 T=87 S=40
-18 | move F3-R2 | OK | F3-R2 | E=77 T=85 S=40
-19 | collect * | OK | F3-R2 | E=76 T=84 S=40
-20 | inspect | OK | F3-R2 | E=75 T=83 S=40
-21 | move F3-R3 | OK | F3-R3 | E=72 T=81 S=40
-22 | move F3-R4 | OK | F3-R4 | E=70 T=80 S=40
-23 | use * | OK | F3-R4 | E=69 T=79 S=60
-24 | move F3-R3 | OK | F3-R3 | E=67 T=78 S=60
-25 | move F3-R2 | OK | F3-R2 | E=64 T=76 S=60
-26 | move F3-R1 | OK | F3-R1 | E=62 T=75 S=60
-27 | move F2-R1 | OK | F2-R1 | E=60 T=74 S=60
-28 | move F2-R2 | OK | F2-R2 | E=58 T=73 S=60
-29 | move F2-R3 | REJECTED | F2-R2 | E=58 T=73 S=60
-30 | move F2-R3 | REJECTED | F2-R2 | E=58 T=73 S=60
-31 | move F2-R3 | REJECTED | F2-R2 | E=58 T=73 S=60
-32 | move F2-R3 | REJECTED | F2-R2 | E=58 T=73 S=60
-33 | move F1-R3 | OK | F1-R3 | E=54 T=70 S=60
-34 | move F1-R4 | OK | F1-R4 | E=52 T=69 S=60
-35 | collect ) | OK | F1-R4 | E=77 T=69 S=60
-36 | collect ) | OK | F1-R4 | E=100 T=69 S=60
-37 | move F1-R3 | OK | F1-R3 | E=98 T=68 S=60
-38 | move F2-R3 | OK | F2-R3 | E=94 T=65 S=60
-39 | collect \ | OK | F2-R3 | E=100 T=65 S=60
-40 | move F2-R4 | OK | F2-R4 | E=98 T=64 S=60
-41 | move F2-R3 | OK | F2-R3 | E=96 T=63 S=60
-42 | move F2-R4 | OK | F2-R4 | E=94 T=62 S=60
-43 | move F3-R4 | REJECTED | F2-R4 | E=94 T=62 S=60
-44 | move F3-R4 | REJECTED | F2-R4 | E=94 T=62 S=60
-45 | move F3-R4 | REJECTED | F2-R4 | E=94 T=62 S=60
-46 | move F1-R4 | REJECTED | F2-R4 | E=94 T=62 S=60
-47 | move F4-R4 | OK | F4-R4 | E=90 T=59 S=60
-48 | move F4-R3 | OK | F4-R3 | E=88 T=58 S=60
-49 | move F4-R2 | REJECTED | F4-R3 | E=88 T=58 S=60
-50 | move F4-R2 | REJECTED | F4-R3 | E=88 T=58 S=60
-51 | inspect | OK | F4-R3 | E=87 T=57 S=70
-52 | move F4-R4 | OK | F4-R4 | E=85 T=56 S=70
-53 | move F5-R4 | OK | F5-R4 | E=81 T=53 S=70
-54 | move F5-R3 | OK | F5-R3 | E=78 T=51 S=70
-55 | collect @ | OK | F5-R3 | E=77 T=50 S=70
-56 | move F5-R4 | OK | F5-R4 | E=74 T=48 S=70
-57 | collect & | OK | F5-R4 | E=74 T=63 S=70
-58 | move F5-R3 | OK | F5-R3 | E=71 T=61 S=70
-59 | move F5-R2 | OK | F5-R2 | E=69 T=60 S=70
-60 | move F5-R1 | OK | F5-R1 | E=67 T=59 S=70
-61 | unlock | REJECTED | F5-R1 | E=67 T=59 S=70
-62 | inspect | OK | F5-R1 | E=66 T=58 S=80
-63 | unlock | REJECTED | F5-R1 | E=66 T=58 S=80
-64 | move F4-R1 | OK | F4-R1 | E=64 T=57 S=80
-65 | use % | REJECTED | F4-R1 | E=64 T=57 S=80
-66 | use % | REJECTED | F4-R1 | E=64 T=57 S=80
-67 | move F4-R2 | OK | F4-R2 | E=61 T=55 S=80
-68 | collect % | OK | F4-R2 | E=60 T=54 S=80
-69 | collect $ | OK | F4-R2 | E=59 T=53 S=80
-70 | move F4-R1 | OK | F4-R1 | E=56 T=51 S=80
-71 | use % | OK | F4-R1 | E=55 T=50 S=180
-72 | move F4-R2 | OK | F4-R2 | E=52 T=48 S=180
-73 | move F4-R3 | REJECTED | F4-R2 | E=52 T=48 S=180
-74 | move F4-R3 | REJECTED | F4-R2 | E=52 T=48 S=180
-75 | move F4-R3 | REJECTED | F4-R2 | E=52 T=48 S=180
-76 | move F4-R1 | OK | F4-R1 | E=49 T=46 S=180
-77 | move F5-R1 | OK | F5-R1 | E=47 T=45 S=180
-78 | move F5-R2 | OK | F5-R2 | E=45 T=44 S=180
-79 | use ^ | REJECTED | F5-R2 | E=45 T=44 S=180
-80 | move F5-R3 | OK | F5-R3 | E=43 T=43 S=180
-81 | move F5-R4 | OK | F5-R4 | E=40 T=41 S=180
-82 | move F2-R4 | OK | F2-R4 | E=36 T=38 S=180
-83 | move F2-R3 | OK | F2-R3 | E=34 T=37 S=180
-84 | move F2-R2 | REJECTED | F2-R3 | E=34 T=37 S=180
-85 | move F1-R3 | OK | F1-R3 | E=30 T=34 S=180
-86 | move F1-R2 | REJECTED | F1-R3 | E=30 T=34 S=180
-87 | move F1-R2 | REJECTED | F1-R3 | E=30 T=34 S=180
-88 | move F1-R2 | REJECTED | F1-R3 | E=30 T=34 S=180
-89 | move F1-R2 | REJECTED | F1-R3 | E=30 T=34 S=180
-90 | move F1-R2 | REJECTED | F1-R3 | E=30 T=34 S=180
-91 | move F1-R2 | REJECTED | F1-R3 | E=30 T=34 S=180
-92 | move F2-R2 | OK | F2-R2 | E=26 T=31 S=180
-93 | move F2-R1 | OK | F2-R1 | E=24 T=30 S=180
-94 | move F3-R1 | OK | F3-R1 | E=22 T=29 S=180
-95 | move F3-R2 | OK | F3-R2 | E=20 T=28 S=180
-96 | inspect | OK | F3-R2 | E=19 T=27 S=180
-97 | move F3-R3 | OK | F3-R3 | E=16 T=25 S=180
-98 | use @ | OK | F3-R3 | E=15 T=24 S=280
-99 | move F3-R4 | OK | F3-R4 | E=13 T=23 S=280
-100 | use * | REJECTED | F3-R4 | E=13 T=23 S=280
-101 | move F3-R3 | OK | F3-R3 | E=11 T=22 S=280
-102 | move F3-R2 | OK | F3-R2 | E=8 T=20 S=280
-103 | move F3-R1 | OK | F3-R1 | E=6 T=19 S=280
-104 | move F2-R1 | OK | F2-R1 | E=4 T=18 S=280
-105 | move F2-R4 | REJECTED | F2-R1 | E=4 T=18 S=280
-106 | move F2-R2 | OK | F2-R2 | E=2 T=17 S=280
-107 | move F2-R3 | REJECTED | F2-R2 | E=2 T=17 S=280
-108 | move F2-R3 | REJECTED | F2-R2 | E=2 T=17 S=280
-109 | move F1-R3 | OK | F1-R3 | E=0 T=14 S=280
+1 | collect % | OK | F4-R2 | E=99 T=99 S=0
+2 | collect $ | OK | F4-R2 | E=98 T=98 S=0
+3 | move F4-R1 | OK | F4-R1 | E=95 T=96 S=0
+4 | use % | OK | F4-R1 | E=94 T=95 S=100
+5 | move F5-R2 | REJECTED | F4-R1 | E=94 T=95 S=100
+6 | move F5-R1 | OK | F5-R1 | E=92 T=94 S=100
+7 | inspect | OK | F5-R1 | E=91 T=93 S=110
+8 | unlock | REJECTED | F5-R1 | E=91 T=93 S=110
+9 | move F5-R2 | OK | F5-R2 | E=89 T=92 S=110
+10 | move F5-R3 | OK | F5-R3 | E=87 T=91 S=110
+11 | collect @ | OK | F5-R3 | E=86 T=90 S=110
+12 | move F5-R4 | OK | F5-R4 | E=83 T=88 S=110
+13 | collect & | OK | F5-R4 | E=83 T=100 S=110
+14 | move F4-R4 | OK | F4-R4 | E=79 T=97 S=110
+15 | move F4-R3 | OK | F4-R3 | E=77 T=96 S=110
+16 | inspect | OK | F4-R3 | E=76 T=95 S=120
+17 | move F4-R2 | REJECTED | F4-R3 | E=76 T=95 S=120
+18 | move F3-R4 | REJECTED | F4-R3 | E=76 T=95 S=120
+19 | move F4-R4 | OK | F4-R4 | E=74 T=94 S=120
+20 | move F3-R4 | REJECTED | F4-R4 | E=74 T=94 S=120
+21 | move F5-R4 | OK | F5-R4 | E=70 T=91 S=120
+22 | move F2-R4 | OK | F2-R4 | E=66 T=88 S=120
+23 | move F2-R3 | OK | F2-R3 | E=64 T=87 S=120
+24 | collect \ | OK | F2-R3 | E=79 T=87 S=120
+25 | move F2-R2 | REJECTED | F2-R3 | E=79 T=87 S=120
+26 | move F1-R3 | OK | F1-R3 | E=75 T=84 S=120
+27 | move F1-R2 | REJECTED | F1-R3 | E=75 T=84 S=120
+28 | move F1-R2 | REJECTED | F1-R3 | E=75 T=84 S=120
+29 | move F1-R4 | OK | F1-R4 | E=73 T=83 S=120
+30 | collect ) | OK | F1-R4 | E=98 T=83 S=120
+31 | move F1-R3 | OK | F1-R3 | E=96 T=82 S=120
+32 | move F2-R2 | OK | F2-R2 | E=92 T=79 S=120
+33 | move F2-R1 | OK | F2-R1 | E=90 T=78 S=120
+34 | move F1-R1 | OK | F1-R1 | E=88 T=77 S=120
+35 | move F1-R2 | OK | F1-R2 | E=85 T=75 S=120
+36 | collect < | OK | F1-R2 | E=84 T=74 S=130
+37 | move F1-R1 | OK | F1-R1 | E=81 T=72 S=130
+38 | move F2-R1 | OK | F2-R1 | E=79 T=71 S=130
+39 | move F3-R1 | OK | F3-R1 | E=77 T=70 S=130
+40 | move F3-R2 | OK | F3-R2 | E=75 T=69 S=130
+41 | inspect | OK | F3-R2 | E=74 T=68 S=140
+42 | collect * | OK | F3-R2 | E=73 T=67 S=140
+43 | move F3-R3 | OK | F3-R3 | E=70 T=65 S=140
+44 | use @ | OK | F3-R3 | E=69 T=64 S=240
+45 | move F3-R4 | OK | F3-R4 | E=67 T=63 S=240
+46 | collect ( | OK | F3-R4 | E=66 T=62 S=260
+47 | use * | OK | F3-R4 | E=65 T=61 S=280
+48 | move F3-R1 | REJECTED | F3-R4 | E=65 T=61 S=280
+49 | move F3-R3 | OK | F3-R3 | E=63 T=60 S=280
+50 | move F3-R2 | OK | F3-R2 | E=60 T=58 S=280
+51 | move F3-R1 | OK | F3-R1 | E=58 T=57 S=280
+52 | move F4-R1 | REJECTED | F3-R1 | E=58 T=57 S=280
+53 | move F2-R1 | OK | F2-R1 | E=56 T=56 S=280
+54 | move F2-R2 | OK | F2-R2 | E=54 T=55 S=280
+55 | move F2-R3 | REJECTED | F2-R2 | E=54 T=55 S=280
+56 | move F2-R3 | REJECTED | F2-R2 | E=54 T=55 S=280
+57 | move F2-R3 | REJECTED | F2-R2 | E=54 T=55 S=280
+58 | move F2-R3 | REJECTED | F2-R2 | E=54 T=55 S=280
+59 | move F2-R3 | REJECTED | F2-R2 | E=54 T=55 S=280
+60 | move F2-R3 | REJECTED | F2-R2 | E=54 T=55 S=280
+61 | move F2-R3 | REJECTED | F2-R2 | E=54 T=55 S=280
+62 | move F2-R3 | REJECTED | F2-R2 | E=54 T=55 S=280
+63 | move F1-R2 | OK | F1-R2 | E=50 T=52 S=280
+64 | move F2-R3 | OK | F2-R3 | E=46 T=49 S=280
+65 | move F2-R4 | OK | F2-R4 | E=44 T=48 S=280
+66 | move F5-R4 | OK | F5-R4 | E=40 T=45 S=280
+67 | move F5-R3 | OK | F5-R3 | E=37 T=43 S=280
+68 | move F5-R2 | OK | F5-R2 | E=35 T=42 S=280
+69 | move F5-R1 | OK | F5-R1 | E=33 T=41 S=280
+70 | unlock | REJECTED | F5-R1 | E=33 T=41 S=280
+71 | unlock 724 | REJECTED | F5-R1 | E=33 T=41 S=280
+72 | unlock 427 | OK | F5-R1 | E=32 T=40 S=310
+73 | collect ^ | OK | F5-R1 | E=31 T=39 S=320
+74 | move F5-R2 | OK | F5-R2 | E=29 T=38 S=320
+75 | use ^ | OK | F5-R2 | E=28 T=37 S=520
