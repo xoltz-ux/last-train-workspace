@@ -8,7 +8,7 @@ using namespace std;
 
 // Modular implementation using primitive arrays for map parsing and verification
 
-// ===========================================================================
+// ===================================================================================
 //  OUR CODE STARTS HERE
 
 static bool isDigitChar(char c) {
@@ -434,31 +434,31 @@ bool validateStartingRoom(int startFloor, int startRoom,
     bool foundNewRoom = true;
 
     while (foundNewRoom) {
-        foundNewRoom = false;
-        keyRoomReached = isReachable[masterKey_floor - 1][masterKey_room - 1];
-        liftTwoUnlocked = isReachable[accessCard_floor - 1][accessCard_room - 1] ||
-                    (isReachable[fuse_floor - 1][fuse_room - 1] &&
-                     isReachable[controlPanel_floor - 1][controlPanel_room - 1]);
+    foundNewRoom = false;
+    keyRoomReached = isReachable[masterKey_floor - 1][masterKey_room - 1];
+    liftTwoUnlocked = isReachable[accessCard_floor - 1][accessCard_room - 1] ||
+                (isReachable[fuse_floor - 1][fuse_room - 1] &&
+                    isReachable[controlPanel_floor - 1][controlPanel_room - 1]);
 
-        for (int fromFloor = 1; fromFloor <= NUM_FLOORS; fromFloor++) {
-            for (int fromRoom = 1; fromRoom <= ROOMS_PER_FLOOR; fromRoom++) {
-                if (!isReachable[fromFloor - 1][fromRoom - 1]) continue;
-                for (int toFloor = 1; toFloor <= NUM_FLOORS; toFloor++) {
-                    for (int toRoom = 1; toRoom <= ROOMS_PER_FLOOR; toRoom++) {
-                        if (isReachable[toFloor - 1][toRoom - 1]) continue;
-                        char connType = CONN_NONE;
-                        if (!isDirectlyConnected(fromFloor, fromRoom, toFloor, toRoom, horizontalConn, connType)) {
-                            continue;
-                        }
-                        if (connType == CONN_LOCKED_DOOR && !keyRoomReached) continue;
-                        if (connType == conn_liftTwo && !liftTwoUnlocked) continue;
-                        isReachable[toFloor - 1][toRoom - 1] = true;
-                        foundNewRoom = true;
+    for (int fromFloor = 1; fromFloor <= NUM_FLOORS; fromFloor++) {
+        for (int fromRoom = 1; fromRoom <= ROOMS_PER_FLOOR; fromRoom++) {
+            if (!isReachable[fromFloor - 1][fromRoom - 1]) continue;
+            for (int toFloor = 1; toFloor <= NUM_FLOORS; toFloor++) {
+                for (int toRoom = 1; toRoom <= ROOMS_PER_FLOOR; toRoom++) {
+                    if (isReachable[toFloor - 1][toRoom - 1]) continue;
+                    char connType = CONN_NONE;
+                    if (!isDirectlyConnected(fromFloor, fromRoom, toFloor, toRoom, horizontalConn, connType)) {
+                        continue;
                     }
+                    if (connType == CONN_LOCKED_DOOR && !keyRoomReached) continue;
+                    if (connType == conn_liftTwo && !liftTwoUnlocked) continue;
+                    isReachable[toFloor - 1][toRoom - 1] = true;
+                    foundNewRoom = true;
                 }
             }
         }
     }
+}
 
     for (int floorIdx = 0; floorIdx < NUM_FLOORS; floorIdx++) {
         for (int roomIdx = 0; roomIdx < ROOMS_PER_FLOOR; roomIdx++) {
@@ -471,19 +471,19 @@ bool validateStartingRoom(int startFloor, int startRoom,
 // Takes the first copy of a symbol off the map (used by syncStartStateWithMap).
 static void removeFromMap(char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                           int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR], char symbol) {
-    for (int floorIdx = 0; floorIdx < NUM_FLOORS; floorIdx++) {
-        for (int roomIdx = 0; roomIdx < ROOMS_PER_FLOOR; roomIdx++) {
-            int& itemCount = entityCounts[floorIdx][roomIdx];
-            for (int itemIdx = 0; itemIdx < itemCount; itemIdx++) {
-                if (roomEntities[floorIdx][roomIdx][itemIdx] != symbol) continue;
-                for (int shiftIdx = itemIdx; shiftIdx < itemCount - 1; shiftIdx++) {
-                    roomEntities[floorIdx][roomIdx][shiftIdx] = roomEntities[floorIdx][roomIdx][shiftIdx + 1];
-                }
-                itemCount--;
-                roomEntities[floorIdx][roomIdx][itemCount] = ENT_NONE;
-                return;
+for (int floorIdx = 0; floorIdx < NUM_FLOORS; floorIdx++) {
+    for (int roomIdx = 0; roomIdx < ROOMS_PER_FLOOR; roomIdx++) {
+        int& itemCount = entityCounts[floorIdx][roomIdx];
+        for (int itemIdx = 0; itemIdx < itemCount; itemIdx++) {
+            if (roomEntities[floorIdx][roomIdx][itemIdx] != symbol) continue;
+            for (int shiftIdx = itemIdx; shiftIdx < itemCount - 1; shiftIdx++) {
+                roomEntities[floorIdx][roomIdx][shiftIdx] = roomEntities[floorIdx][roomIdx][shiftIdx + 1];
             }
+            itemCount--;
+            roomEntities[floorIdx][roomIdx][itemCount] = ENT_NONE;
+            return;
         }
+    }
     }
 }
 
@@ -492,7 +492,7 @@ static void removeFromMap(char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENT
 // starts in the bag (or is already used up) is taken out of its room, and the
 // matching objectives and Lift 2 status are set.
 void syncStartStateWithMap(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
-                           bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
+                bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
                            char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                            int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]) {
     // A collected Lift Pass or Train Key from the flags goes into the bag.

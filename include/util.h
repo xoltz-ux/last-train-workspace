@@ -13,7 +13,7 @@ void clearScreen();
 
 // ===========================================================================
 //  ADDED BY US
-// Extra C-string helpers (hand-written, no <cstring> / std::string)
+// helpers
 int stringLength(const char* str);
 void copyString(char* dest, const char* src, int destSize);
 void appendString(char* dest, const char* src, int destSize);

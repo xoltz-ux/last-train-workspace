@@ -1,12 +1,13 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-// Facility & Grid Constants
+// --- Facility & Grid Constants ---
 const int NUM_FLOORS = 5;
 const int ROOMS_PER_FLOOR = 4;
 const int TOTAL_ROOMS = 20;
 
-//  Resource Pools: Energy and Time are clamped to 0..100 (brief, section 4).
+// --- Resource Pools ---
+//  Energy and Time are clamped to 0..100 (brief, section 4).
 //  From F1-R1 even the shortest full victory spends 87 Time, so Time starts
 //  at 100 instead of the brief's 50.
 
