@@ -1,8 +1,8 @@
 #ifndef UTIL_H
 #define UTIL_H
 
-#include "config.h"
-#include <istream>
+#include "config.h"   // added by us
+#include <istream>    // added by us
 
 // Helper utilities for clamping, string comparisons, and screen control
 int clampInt(int val, int minVal, int maxVal);
@@ -11,6 +11,10 @@ bool stringEquals(const char* a, const char* b);
 void printHeader(const char* title);
 void clearScreen();
 
+// ===========================================================================
+//  ADDED BY US: everything below this line is not in the skeleton.
+//  The declarations above it are the skeleton's originals.
+// ===========================================================================
 // Extra C-string helpers (hand-written, no <cstring> / std::string)
 int stringLength(const char* str);
 void copyString(char* dest, const char* src, int destSize);

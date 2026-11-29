@@ -8,6 +8,9 @@ using namespace std;
 
 // Modular implementation using primitive arrays for map parsing and verification
 
+// ===========================================================================
+//  OUR CODE STARTS HERE
+
 static bool isDigitChar(char c) {
     return c >= '0' && c <= '9';
 }
@@ -285,6 +288,15 @@ static bool splitKeyValue(char* line, char*& key, char*& value) {
     return true;
 }
 
+// Items that can sit in the bag (consumables, clues and fixed things cannot).
+static bool isCarriableItem(char symbol) {
+    const char* carriable = "<*(%$@^";
+    for (int i = 0; carriable[i] != '\0'; i++) {
+        if (carriable[i] == symbol) return true;
+    }
+    return false;
+}
+
 static bool parseYesNo(const char* value, bool& outFlag) {
     if (stringEquals(value, "yes") || stringEquals(value, "true") || stringEquals(value, "1")) {
         outFlag = true;
@@ -334,7 +346,7 @@ bool loadInitialState(const char* filename,
             lineIsValid = parseInt(value, numberValue) && numberValue > 0;
             if (lineIsValid) time = clampInt(numberValue, 0, MAX_TIME);
         } else if (stringEquals(key, "INITIAL_SCORE")) {
-            lineIsValid = parseInt(value, numberValue) && numberValue >= 0;
+            lineIsValid = parseInt(value, numberValue) && numberValue >= 0 && numberValue <= score_max;
             if (lineIsValid) score = numberValue;
         } else if (stringEquals(key, "MAX_ENERGY")) {
             lineIsValid = parseInt(value, numberValue);
@@ -356,7 +368,7 @@ bool loadInitialState(const char* filename,
             if (!stringEquals(value, "none")) {
                 for (int charIndex = 0; value[charIndex] != '\0' && lineIsValid; charIndex++) {
                     if (value[charIndex] == ' ' || value[charIndex] == ',') continue;
-                    lineIsValid = isEntitySymbol(value[charIndex]) &&
+                    lineIsValid = isCarriableItem(value[charIndex]) &&
                          addItem(inventory, inventoryCount, value[charIndex]);
                 }
             }
@@ -454,4 +466,68 @@ bool validateStartingRoom(int startFloor, int startRoom,
         }
     }
     return true;
+}
+
+// Takes the first copy of a symbol off the map (used by syncStartStateWithMap).
+static void removeFromMap(char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                          int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR], char symbol) {
+    for (int floorIdx = 0; floorIdx < NUM_FLOORS; floorIdx++) {
+        for (int roomIdx = 0; roomIdx < ROOMS_PER_FLOOR; roomIdx++) {
+            int& itemCount = entityCounts[floorIdx][roomIdx];
+            for (int itemIdx = 0; itemIdx < itemCount; itemIdx++) {
+                if (roomEntities[floorIdx][roomIdx][itemIdx] != symbol) continue;
+                for (int shiftIdx = itemIdx; shiftIdx < itemCount - 1; shiftIdx++) {
+                    roomEntities[floorIdx][roomIdx][shiftIdx] = roomEntities[floorIdx][roomIdx][shiftIdx + 1];
+                }
+                itemCount--;
+                roomEntities[floorIdx][roomIdx][itemCount] = ENT_NONE;
+                return;
+            }
+        }
+    }
+}
+
+// The brief's start state is empty, but initial-state.txt may be edited.
+// This keeps the map, the bag and the objectives in agreement: an item that
+// starts in the bag (or is already used up) is taken out of its room, and the
+// matching objectives and Lift 2 status are set.
+void syncStartStateWithMap(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
+                           bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
+                           char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                           int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]) {
+    // A collected Lift Pass or Train Key from the flags goes into the bag.
+    if (objectives[OBJ_LIFT_PASS] && !hasItem(inventory, inventoryCount, ENT_LIFT_PASS)) {
+        addItem(inventory, inventoryCount, ENT_LIFT_PASS);
+    }
+    if (objectives[OBJ_TRAIN_KEY] && !hasItem(inventory, inventoryCount, ENT_CABINET_TRAIN_KEY)) {
+        addItem(inventory, inventoryCount, ENT_CABINET_TRAIN_KEY);
+    }
+    // Everything in the bag is no longer in its room.
+    for (int slotIdx = 0; slotIdx < inventoryCount; slotIdx++) {
+        char itemSymbol = inventory[slotIdx];
+        removeFromMap(roomEntities, entityCounts, itemSymbol);
+        if (itemSymbol == ENT_MASTER_KEY) objectives[OBJ_MASTER_KEY] = true;
+        if (itemSymbol == ENT_FUSE) objectives[OBJ_FUSE_COLLECTED] = true;
+        if (itemSymbol == ENT_LIFT_PASS) objectives[OBJ_LIFT_PASS] = true;
+        if (itemSymbol == ENT_CAT_CARRIER) objectives[OBJ_CAT_CARRIER] = true;
+        if (itemSymbol == ENT_EMERGENCY_CARD) emergencyTripsLeft = emergencyCard_trips;
+        if (itemSymbol == ENT_CABINET_TRAIN_KEY) {
+            objectives[OBJ_TRAIN_KEY] = true;
+            objectives[OBJ_CABINET_UNLOCKED] = true;
+        }
+    }
+    // Things already done are gone from the map.
+    if (objectives[OBJ_FUSE_INSTALLED]) {
+        objectives[OBJ_FUSE_COLLECTED] = true;
+        if (!hasItem(inventory, inventoryCount, ENT_FUSE)) removeFromMap(roomEntities, entityCounts, ENT_FUSE);
+        else removeItem(inventory, inventoryCount, ENT_FUSE);
+    }
+    if (objectives[OBJ_PASSENGER_RESCUED]) {
+        removeFromMap(roomEntities, entityCounts, ENT_PASSENGER);
+        if (!hasItem(inventory, inventoryCount, ENT_MEDICAL_KIT)) removeFromMap(roomEntities, entityCounts, ENT_MEDICAL_KIT);
+        else removeItem(inventory, inventoryCount, ENT_MEDICAL_KIT);
+    }
+    if (objectives[OBJ_CAT_SECURED]) removeFromMap(roomEntities, entityCounts, ENT_CAT);
+    objectives[OBJ_LIFT2_ACTIVE] = objectives[OBJ_FUSE_INSTALLED] &&
+                                   hasItem(inventory, inventoryCount, ENT_LIFT_PASS);
 }

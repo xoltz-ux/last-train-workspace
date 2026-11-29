@@ -4,6 +4,9 @@
 
 // Door lock mechanics, lifts, and cabinet verification without structures
 
+// ===========================================================================
+//  OUR CODE STARTS HERE
+
 // Lift 1 runs unconditionally, but only between Floors 1 and 2.
 bool canUseLift1(int fromFloor, int toFloor) {
     bool fromFloorServed = (fromFloor == 1 || fromFloor == 2);

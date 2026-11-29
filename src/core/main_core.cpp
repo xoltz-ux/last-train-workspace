@@ -4,7 +4,7 @@
 #include "viewer_iface.h"
 #include <iostream>
 
-using namespace std;
+using namespace std;   // added by us
 
 int main() {
     // Player State Primitives
@@ -39,6 +39,9 @@ int main() {
         cerr << "Error: Could not load " << initStateFile << "\n";
         return 1;
     }
+    // Added by us: removes from the map any item the start state already gives the player
+    syncStartStateWithMap(inventory, inventoryCount, objectives, emergencyTripsLeft,
+                          roomEntities, entityCounts);
 
     cout << "===========================================\n";
     cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
