@@ -30,4 +30,4 @@ cmp run1.txt run2.txt && cmp out/game_summary.txt summary1.txt && echo IDENTICAL
 
 Other test files in `data/`: `test_defeat.txt`, `test_invalid.txt`, `test_emergency.txt`, and `test_resume_part1.txt` followed by `test_resume_part2.txt`.
 
-**Note:** Time starts at 100 instead of the brief's 50 (set in `config.h` and `data/initial-state.txt`), because the full mission cannot be completed from F1-R1 with 50 Time.
+**Note:** As our instructor confirmed, `MAX_TIME` is 100 (Energy and Time are clamped to 0..100) while the game still starts with 50 Time. With 50 Time the mission cannot be completed from every starting room (e.g. F1-R1); `test_victory.txt` wins with the full 520 points from F4-R2.

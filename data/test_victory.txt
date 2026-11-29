@@ -1,5 +1,22 @@
 new
-F1-R1
+F4-R2
+collect %
+collect $
+move F4-R1
+use %
+move F5-R1
+inspect
+move F5-R2
+move F5-R3
+collect @
+move F5-R4
+collect &
+move F4-R4
+move F4-R3
+inspect
+move F4-R4
+move F2-R4
+move F2-R3
 move F1-R2
 collect <
 move F1-R1
@@ -9,40 +26,11 @@ move F3-R2
 inspect
 collect *
 move F3-R3
+use @
 move F3-R4
 use *
 collect (
 move F3-R3
-move F3-R2
-move F3-R1
-move F2-R1
-move F1-R1
-move F1-R2
-move F2-R3
-collect \
-move F2-R4
-move F5-R4
-collect &
-move F5-R3
-collect @
-move F5-R4
-move F4-R4
-move F4-R3
-inspect
-move F4-R4
-move F2-R4
-move F2-R3
-move F1-R3
-move F1-R4
-collect )
-collect )
-move F1-R3
-move F2-R2
-move F2-R1
-move F3-R1
-move F3-R2
-move F3-R3
-use @
 move F3-R2
 move F3-R1
 move F2-R1
@@ -54,14 +42,7 @@ move F5-R4
 move F5-R3
 move F5-R2
 move F5-R1
-inspect
 unlock 427
 collect ^
-move F4-R1
-move F4-R2
-collect %
-move F4-R1
-use %
-move F5-R1
 move F5-R2
 use ^

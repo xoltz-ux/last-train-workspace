@@ -10,7 +10,7 @@ const char CONN_WINDOW      = 'W'; // Window traversal
 const char CONN_LOCKED_DOOR = 'L'; // Locked door (requires Master Key)
 const char CONN_SOLID_WALL  = '#'; // Wall partition (impassable)
 // ----- added by us (start) -----
-const char conn_liftOne       = '1'; // Lift 1 between R2 and R3 on floors 1 and 2
+const char conn_liftOne       = '1'; // Lift 1 shaft between R2 and R3 (no walk-through)
 const char conn_liftTwo       = '2'; // Lift 2 journey (F2-R4, F4-R4, F5-R4)
 const char conn_stairs      = 'S'; // Staircase between two floors
 // ----- added by us (end) -----

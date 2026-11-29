@@ -7,16 +7,16 @@ const int ROOMS_PER_FLOOR = 4;
 const int TOTAL_ROOMS = 20;
 
 // --- Resource Pools ---
-//  Energy and Time are clamped to 0..100 (brief, section 4).
-//  From F1-R1 even the shortest full victory spends 87 Time, so Time starts
-//  at 100 instead of the brief's 50.
+//  Energy and Time are clamped to 0..100 (brief, section 4), so MAX_TIME is 100
+//  as our instructor confirmed. The game still starts with 50 Time, so the
+//  mission cannot be completed from every starting room (e.g. F1-R1).
 
 // The starting values are read from data/initial-state.txt at run time;
 // these constants are the caps and the fall-back defaults.
 const int MAX_ENERGY = 100;
 const int MAX_TIME = 100;               // changed by us: the skeleton had 50
 const int INITIAL_ENERGY = 100;
-const int INITIAL_TIME = 100;           // changed by us: the skeleton had 50
+const int INITIAL_TIME = 50;
 const int INITIAL_SCORE = 0;
 
 // --- Inventory & Array Capacities ---
