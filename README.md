@@ -26,13 +26,7 @@ cp out/game_summary.txt summary1.txt
 ./last_train < data/test_victory.txt > run2.txt
 cmp run1.txt run2.txt && cmp out/game_summary.txt summary1.txt && echo IDENTICAL
 ```
-In Windows Command Prompt:
-```bat
-last_train.exe < data\test_victory.txt > run1.txt
-copy out\game_summary.txt summary1.txt
-last_train.exe < data\test_victory.txt > run2.txt
-fc run1.txt run2.txt && fc out\game_summary.txt summary1.txt
-```
+
 
 Other test files in `data/`: `test_defeat.txt`, `test_invalid.txt`, `test_emergency.txt`, and `test_resume_part1.txt` followed by `test_resume_part2.txt`.
 
